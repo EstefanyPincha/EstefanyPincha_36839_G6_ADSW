@@ -1,0 +1,53 @@
+@startuml Arq_Despliegue
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Arquitectura física (despliegue)
+Requisitos (SRS): RNF-03 rendimiento, RNF-05 disponibilidad, RNF-08 seguridad
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+title Arquitectura física - Despliegue del SGC
+
+node "PC del usuario" as PC {
+  artifact "Navegador web\n(Chrome / Edge)" as NAV
+}
+
+node "Servidor de aplicaciones" as SA {
+  node "Payara Server 7\n(Jakarta EE 11, JDK 21+)" as PAY {
+    artifact "SGC_TrofeosSanchez.war" as WAR
+    component "Contexto /SGC_TrofeosSanchez" as CTX
+  }
+  folder "<home>/SGC_TrofeosSanchez/archivos" as ARCH
+}
+
+node "Servidor de base de datos" as SBD {
+  database "SQL Server\nBD SGC_TrofeosSanchez\nlogin sgc_app" as SQL
+}
+
+cloud "Servidor de correo\n(SMTP)" as SMTP
+
+NAV --> CTX : HTTP :8080\n(HTTPS en producción)
+WAR ..> CTX : desplegado en
+CTX --> SQL : JDBC mssql-jdbc :1433\nencrypt=true
+CTX --> ARCH : lectura/escritura\nde PDF
+CTX ..> SMTP : SMTP :587\nrestablecer contraseña,\navisos de vencimiento
+
+note bottom of SQL
+  Contraseñas con bcrypt (RNF-02).
+  El login de la aplicación solo tiene
+  lectura/escritura sobre su base.
+end note
+note right of SMTP
+  Previsto por RF-SIS-03 y RF-PAG-04
+  (aún no implementado en la v1).
+end note
+@enduml

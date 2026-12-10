@@ -1,0 +1,83 @@
+@startuml Arq_Capas
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Arquitectura lógica en capas (MVC)
+Requisitos (SRS): RNF-01, RNF-02, RNF-03, RNF-07, RNF-08 y todos los RF
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+title Arquitectura lógica en capas del SGC (MVC)
+skinparam componentStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 45
+actor "Analista de Compras · Gerente General · Administrador" as U
+
+package "1. CAPA DE PRESENTACIÓN (Vista)" as P1 #DAE8FC {
+  [Vistas JSP\nlogin, inicio, facturas, pagos, proveedores,\nproductos, categorías, usuarios, bitácora] as JSP
+  [Plantilla JSPF\nencabezado / pie] as JSPF
+  [Recursos estáticos\nsgc.css · sgc.js] as WEB
+}
+
+package "2. CAPA DE CONTROL (Controlador)" as P2 #E1D5E7 {
+  [FiltroSeguridad\nsesión y rol (RF-SIS-06)] as FIL
+  [Servlets (BaseServlet)\nLogin, Logout, Inicio, Factura, Pago, Proveedor,\nProducto, Categoria, Usuario, Bitacora] as SRV
+}
+
+package "3. CAPA DE LÓGICA DE NEGOCIO (Modelo)" as P3 #D5E8D4 {
+  [Servicios (ServicioBase)\nAutenticacion, Usuario, Factura, Pago, Proveedor,\nProducto, Categoria, Bitacora] as SVC
+  [Validador\nreglas del SRS] as VAL
+  [estado «State»\nRF-SIS-01] as ST
+  [mediador «Mediator»\nRNF-07] as MED
+  [iterador «Iterator»\nRF-FAC-03/04, RF-PAG-01/03] as IT
+}
+
+package "4. CAPA DE ACCESO A DATOS (Persistencia)" as P4 #FFE6CC {
+  [DAO (BaseDAO)\nUsuario, Factura, Pago, Proveedor,\nProducto, Categoria, Bitacora] as DAO
+  [ConexionBD\nJDBC + db.properties] as CON
+  [AlmacenArchivos\nPDF y evidencias] as ALM
+}
+
+package "Modelo de dominio (transversal)" as PM #F5F5F5 {
+  [Entidades\nUsuario, Rol, Factura, DetalleFactura, Pago,\nProveedor, Producto, Categoria,\nRegistroBitacora, FiltroConsulta] as ENT
+}
+
+database "SQL Server\nSGC_TrofeosSanchez" as BD
+folder "Carpeta de archivos\n(PDF de facturas)" as FS
+
+U --> JSP : navegador web
+JSP ..> JSPF
+JSP ..> WEB
+JSP --> FIL : petición HTTP /app/*
+FIL --> SRV : con sesión y permiso
+SRV .[norank].> JSP : forward con datos
+SRV --> SVC : invoca el caso de uso
+SVC --> VAL
+SVC --> ST
+SVC --> MED
+SVC --> IT
+SVC --> DAO : transacción
+SVC --> ALM
+DAO --> CON
+CON --> BD : JDBC (encrypt=true)
+ALM --> FS
+SVC ..> ENT
+DAO ..> ENT
+
+note as N
+  <b>Patrones por capa</b>
+  - Presentación: plantilla común (JSPF)
+  - Control: filtro de seguridad + servlet base
+  - Negocio: State, Mediator, Iterator
+  - Datos: DAO
+end note
+U -[hidden]right- N
+@enduml

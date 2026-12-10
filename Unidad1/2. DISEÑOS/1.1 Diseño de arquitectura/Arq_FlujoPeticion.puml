@@ -1,0 +1,53 @@
+@startuml Arq_FlujoPeticion
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Recorrido de una petición por las capas (Registrar pago)
+Requisitos (SRS): RF-PAG-01, RNF-07
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+title Recorrido de una petición por las capas - Registrar condición de pago (RF-PAG-01)
+skinparam sequenceMessageAlign center
+actor "Analista" as U
+box "Presentación" #DAE8FC
+  participant "pagos.jsp" as JSP
+end box
+box "Control" #E1D5E7
+  participant "FiltroSeguridad" as FIL
+  participant "PagoServlet" as SRV
+end box
+box "Lógica de negocio" #D5E8D4
+  participant "PagoServicio" as SVC
+  participant "MediadorSGC" as MED
+end box
+box "Datos" #FFE6CC
+  participant "PagoDAO" as DAO
+  database "SQL Server" as BD
+end box
+
+U -> JSP : llena el formulario
+JSP -> FIL : POST /app/pagos
+FIL -> FIL : ¿sesión activa y rol permitido?
+FIL -> SRV : continúa
+SRV -> SVC : registrar(pago, evidencia, actor)
+SVC -> MED : saldoFacturaBloqueada(idFactura)
+MED --> SVC : factura con saldo
+SVC -> SVC : valida monto <= saldo
+SVC -> DAO : insertar(pago)
+DAO -> BD : INSERT + UPDATE saldo (transacción)
+BD --> DAO : OK
+SVC -> MED : notificar(PAGO_REGISTRADO)
+MED -> MED : BitacoraServicio registra el evento (RNF-07)
+SVC --> SRV : pago registrado
+SRV --> JSP : redirect con mensaje
+JSP --> U : panel de pagos actualizado
+@enduml
