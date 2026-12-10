@@ -1,0 +1,152 @@
+@startuml DC_ModeloDominio
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Diagrama de clases - Modelo de dominio (paquete modelo)
+Requisitos: RF-SIS-01/05/06, RF-CAT-01, RF-PROV-01, RF-PROD-01, RF-FAC-01..04, RF-PAG-01..03
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez» - Nivel 0
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+title Diagrama de Clases - Modelo de dominio (ec.trofeossanchez.sgc.modelo)
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F7FBFF
+  BorderColor #2F5597
+}
+hide empty members
+
+enum Rol <<enumeration>> {
+  ADMINISTRADOR
+  ANALISTA
+  GERENTE
+  --
+  - id : int
+  - nombre : String
+  - puedeEditar : boolean
+  - modulos : Set<Modulo>
+  + puedeAcceder(m : Modulo) : boolean
+  + getPaginaInicio() : String
+  + {static} desdeId(id : int) : Rol
+}
+
+enum Modulo <<enumeration>> {
+  INICIO
+  FACTURAS
+  PAGOS
+  PROVEEDORES
+  PRODUCTOS
+  CATEGORIAS
+  USUARIOS
+  BITACORA
+  + isCompras() : boolean
+}
+
+class Usuario {
+  - id : int
+  - nombre : String
+  - usuario : String
+  - correo : String
+  - telefono : String
+  - passwordHash : String
+  - activo : boolean
+  - fechaCreacion : LocalDateTime
+  - fechaFinalizacion : LocalDate
+  - intentosFallidos : int
+  - bloqueadoHasta : LocalDateTime
+}
+
+class RegistroBitacora {
+  - id : long
+  - usuario : String
+  - fecha : LocalDateTime
+  - accion : String
+  - detalle : String
+}
+
+class Categoria {
+  - id : int
+  - codigo : String  «CAT-NNN»
+  - nombre : String
+  - activo : boolean
+}
+
+class Proveedor {
+  - id : int
+  - ruc : String  «13 dígitos»
+  - razonSocial : String
+  - direccion : String
+  - ciudad : String
+  - telefono : String
+  - activo : boolean
+}
+
+class Producto {
+  - id : int
+  - codigo : String  «AAA-NNNNN»
+  - nombre : String
+  - precioUnitario : BigDecimal
+  - activo : boolean
+}
+
+class Factura {
+  - id : int
+  - numero : String  «NNN-NNN-NNNNNNNNN»
+  - fechaEmision : LocalDate
+  - fechaVencimiento : LocalDate
+  - total : BigDecimal
+  - pagado : BigDecimal
+  - saldo : BigDecimal
+  - estado : String
+  - pdfRuta : String
+  + isTienePagos() : boolean
+  + isVencida() : boolean
+  + getDiasParaVencer() : long
+}
+
+class DetalleFactura {
+  - idProducto : int
+  - cantidad : int
+  - precioUnitario : BigDecimal
+  + getSubtotal() : BigDecimal
+}
+
+class Pago {
+  - idPago : Integer
+  - monto : BigDecimal
+  - fechaPago : LocalDate
+  - formaPago : String
+  - numTransferencia : String
+  - numDocumento : String
+  - numCheque : String
+  - evidenciaRuta : String
+}
+
+class FiltroConsulta {
+  - desde : LocalDate
+  - hasta : LocalDate
+  - idProveedor : Integer
+  - idCategoria : Integer
+  - estado : String
+  - texto : String
+  + validar() : String
+}
+
+class ResumenPagos {
+  - numPagos : int
+  - totalPagado : BigDecimal
+  - totalPendiente : BigDecimal
+  - facturasVencidas : int
+  - saldoVencido : BigDecimal
+}
+
+Usuario "*" --> "1" Rol : tiene
+Rol "1" o-- "*" Modulo : accede a
+RegistroBitacora "*" --> "0..1" Usuario : registra acciones de
+Proveedor "*" --> "1" Categoria : pertenece a
+Producto "*" --> "1" Categoria : pertenece a
+Factura "*" --> "1" Proveedor : emitida por
+Factura "1" *-- "1..*" DetalleFactura : contiene
+DetalleFactura "*" --> "1" Producto : referencia
+Pago "*" --> "1" Factura : abona a
+@enduml

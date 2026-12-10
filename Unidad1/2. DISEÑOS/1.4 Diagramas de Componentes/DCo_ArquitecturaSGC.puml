@@ -1,0 +1,74 @@
+@startuml DCo_ArquitecturaSGC
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Diagrama de componentes - Arquitectura MVC del SGC
+Requisitos: RNF-01 (filtro de seguridad), RNF-05 (transacciones), RNF-07 (bitácora)
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez» - Nivel 0
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+title Diagrama de Componentes - SGC Trofeos Sánchez (Nivel 0)
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor #F7FBFF
+  BorderColor #2F5597
+}
+
+actor "Usuario\n(navegador web)" as User
+
+node "Servidor de aplicaciones Payara 7\n(Jakarta EE 11)" {
+  package "SGC_TrofeosSanchez.war" {
+    package "Vista" {
+      [JSP + JSTL] as JSP
+      [sgc.js / estilos CSS] as JS
+    }
+    package "Controlador" {
+      [FiltroSeguridad] as Filtro
+      [Servlets\n(Login, Logout, Inicio, Usuario,\nBitacora, Categoria, Proveedor,\nProducto, Factura, Pago)] as Servlets
+    }
+    package "Negocio" {
+      [Mediador SGC\n«Mediator»] as Med
+      [Servicios\n(colegas)] as Serv
+      [Autenticación\n«State»] as State
+      [Colección de facturas\n«Iterator»] as Iter
+      [Validador] as Val
+    }
+    package "Persistencia" {
+      [DAO\n(Usuario, Bitacora, Categoria,\nProveedor, Producto, Factura, Pago)] as DAO
+      [ConexionBD\n(JDBC)] as Con
+    }
+    package "Configuración y utilidades" {
+      [InicializadorAplicacion] as Init
+      [OyenteSesion] as Oyente
+      [AlmacenArchivos\n(PDF y evidencias)] as Alm
+    }
+  }
+}
+
+database "SQL Server\nSGC_TrofeosSanchez" as DB
+folder "Sistema de archivos\n(PDF / evidencias)" as FS
+
+interface "HTTP / HTTPS" as HTTP
+interface "JDBC (mssql-jdbc)" as JDBC
+
+User --> HTTP
+HTTP - Filtro
+Filtro --> Servlets : autoriza por rol
+Servlets --> JSP : forward
+JSP ..> JS
+Servlets --> Med : obtiene servicios
+Med --> Serv : coordina
+Serv --> Med : notifica eventos
+Serv --> State
+Serv --> Iter
+Serv --> Val
+Serv --> DAO
+Serv --> Alm
+DAO --> Con
+Con - JDBC
+JDBC --> DB
+Alm --> FS
+Init ..> Med : construye al iniciar
+Oyente ..> Med : registra cierre por inactividad
+@enduml

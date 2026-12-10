@@ -1,0 +1,65 @@
+@startuml CUE_AdministrarSistema
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Casos de uso extendido - Administrar Sistema
+Requisitos: RF-SIS-01, RF-SIS-02, RF-SIS-05, RF-SIS-06, RNF-01, RNF-02, RNF-07
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez» - Nivel 0
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+title Casos de Uso Extendido - Administrar Sistema
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #EAF2FF
+  BorderColor #2F5597
+}
+
+actor "Usuario" as U
+actor "Administrador" as A
+actor "Analista de Compras" as AN
+actor "Gerente General" as G
+U <|-- A
+U <|-- AN
+U <|-- G
+
+rectangle "Administrar Sistema" {
+  usecase "RF-SIS-01\nIniciar sesión" as SIS01
+  usecase "RF-SIS-02\nCerrar sesión" as SIS02
+  usecase "RF-SIS-05\nGestionar usuarios" as SIS05
+  usecase "RF-SIS-06\nValidar rol" as SIS06
+  usecase "Verificar credenciales\n(bcrypt - RNF-02)" as CRED
+  usecase "Bloquear cuenta 15 min\n(5.º intento fallido)" as BLOQ
+  usecase "Registrar en bitácora\n(RNF-07)" as BIT
+  usecase "Crear usuario" as CREAR
+  usecase "Modificar usuario" as MOD
+  usecase "Inactivar usuario\n(baja lógica)" as INAC
+  usecase "Consultar bitácora" as CBIT
+  usecase "Cerrar sesión por\ninactividad" as TIMEOUT
+}
+
+U --> SIS01
+U --> SIS02
+A --> SIS05
+A --> CBIT
+
+SIS01 ..> CRED : <<include>>
+SIS01 ..> SIS06 : <<include>>
+SIS01 ..> BIT : <<include>>
+BLOQ ..> SIS01 : <<extend>>\n[5 intentos fallidos]
+SIS02 ..> BIT : <<include>>
+TIMEOUT ..> SIS02 : <<extend>>\n[sesión expirada]
+SIS05 ..> CREAR : <<include>>
+SIS05 ..> MOD : <<include>>
+SIS05 ..> INAC : <<include>>
+SIS05 ..> BIT : <<include>>
+
+note right of SIS06
+  RNF-01: el rol define los módulos
+  visibles y si puede registrar/editar.
+  Administrador: Usuarios y Bitácora.
+  Analista: compras (registro/consulta).
+  Gerente: compras (solo consulta).
+end note
+@enduml

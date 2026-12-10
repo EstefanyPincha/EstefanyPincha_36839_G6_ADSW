@@ -1,0 +1,131 @@
+@startuml DER_SGC
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Diagrama entidad-relación - Base de datos SGC_TrofeosSanchez
+Fuente: Codigo/BaseDatos/SGC_Nivel0.sql
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez» - Nivel 0
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+title Diagrama Entidad-Relación - SGC_TrofeosSanchez (SQL Server)
+hide circle
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #F7FBFF
+  BorderColor #2F5597
+}
+
+entity "Rol" as Rol {
+  * id_rol : INT <<PK>>
+  --
+  * codigo : VARCHAR(20) <<UQ>>
+  * nombre : VARCHAR(50) <<UQ>>
+}
+
+entity "Usuario" as Usuario {
+  * id_usuario : INT <<PK, IDENTITY>>
+  --
+  * nombre : VARCHAR(100)
+  * usuario : VARCHAR(30) <<UQ>>
+  * correo : VARCHAR(120) <<UQ>>
+  telefono : CHAR(10)
+  * password_hash : CHAR(60)
+  * id_rol : INT <<FK>>
+  * activo : BIT
+  * fecha_creacion : DATETIME2
+  fecha_finalizacion : DATE
+  * intentos_fallidos : INT
+  bloqueado_hasta : DATETIME2
+}
+
+entity "Bitacora" as Bitacora {
+  * id_bitacora : BIGINT <<PK, IDENTITY>>
+  --
+  id_usuario : INT <<FK>>
+  usuario_login : VARCHAR(30)
+  * fecha : DATETIME2
+  * accion : VARCHAR(40)
+  detalle : VARCHAR(400)
+}
+
+entity "Categoria" as Categoria {
+  * id_categoria : INT <<PK, IDENTITY>>
+  --
+  codigo : AS 'CAT-NNN' <<PERSISTED>>
+  * nombre : VARCHAR(30) <<UQ>>
+  * activo : BIT
+}
+
+entity "Proveedor" as Proveedor {
+  * id_proveedor : INT <<PK, IDENTITY>>
+  --
+  * ruc : CHAR(13) <<UQ>>
+  * razon_social : VARCHAR(150)
+  * direccion : VARCHAR(200)
+  * ciudad : VARCHAR(60)
+  * telefono : CHAR(10)
+  * id_categoria : INT <<FK>>
+  * activo : BIT
+}
+
+entity "Producto" as Producto {
+  * id_producto : INT <<PK, IDENTITY>>
+  --
+  * codigo : CHAR(9) <<UQ>>
+  * nombre : VARCHAR(120)
+  * id_categoria : INT <<FK>>
+  * precio_unitario : DECIMAL(10,2)
+  * activo : BIT
+}
+
+entity "Factura" as Factura {
+  * id_factura : INT <<PK, IDENTITY>>
+  --
+  * numero : CHAR(17)
+  * fecha_emision : DATE
+  fecha_vencimiento : DATE
+  * id_proveedor : INT <<FK>>
+  * total : DECIMAL(12,2)
+  pdf_ruta : VARCHAR(260)
+  ..
+  UQ (numero, id_proveedor)
+}
+
+entity "DetalleFactura" as Detalle {
+  * id_detalle : INT <<PK, IDENTITY>>
+  --
+  * id_factura : INT <<FK, ON DELETE CASCADE>>
+  * id_producto : INT <<FK>>
+  * cantidad : INT  (> 0)
+  * precio_unitario : DECIMAL(10,2)  (> 0)
+}
+
+entity "Pago" as Pago {
+  * id_pago : INT <<PK, IDENTITY>>
+  --
+  * id_factura : INT <<FK>>
+  * monto : DECIMAL(12,2)  (> 0)
+  * fecha_pago : DATE
+  * forma_pago : VARCHAR(15)
+  num_transferencia : VARCHAR(30)
+  num_documento : VARCHAR(30)
+  num_cheque : VARCHAR(30)
+  evidencia_ruta : VARCHAR(260)
+}
+
+Rol ||--o{ Usuario : asigna
+Usuario |o--o{ Bitacora : registra
+Categoria ||--o{ Proveedor : clasifica
+Categoria ||--o{ Producto : clasifica
+Proveedor ||--o{ Factura : emite
+Factura ||--|{ Detalle : contiene
+Producto ||--o{ Detalle : se_detalla_en
+Factura ||--o{ Pago : recibe
+
+note bottom of Pago
+  Vista vw_FacturaResumen: pagado, saldo y
+  estado (Pendiente / Parcial / Pagada)
+  calculados a partir de Factura y Pago.
+end note
+@enduml
