@@ -1,0 +1,98 @@
+@startuml Patron_Iterator
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Patrón: Iterator (comportamiento)
+Caso de uso Nivel 0: Gestionar Compras → Facturas y Pagos
+Requisitos (SRS): RF-FAC-03, RF-FAC-04, RF-PAG-01, RF-PAG-03
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F7FBFF
+  BorderColor #2E6DA4
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+hide empty members
+title Patrón Iterator - Recorrido de la colección de facturas
+
+interface AgregadoFacturas <<Aggregate>> {
+  + crearIterador() : IteradorFacturas
+  + crearIteradorPorEstado(estado : String) : IteradorFacturas
+  + crearIteradorConSaldo() : IteradorFacturas
+  + crearIteradorVencidas() : IteradorFacturas
+  + tamanio() : int
+}
+
+class ColeccionFacturas <<ConcreteAggregate>> {
+  - facturas : List<Factura>
+  + getRecorrido() : Iterator<Factura>
+  + isVacia() : boolean
+  + primeras(n : int) : List<Factura>
+}
+
+interface IteradorFacturas <<Iterator>> {
+  + tieneSiguiente() : boolean
+  + siguiente() : Factura
+  + reiniciar() : void
+}
+
+class IteradorSecuencial <<ConcreteIterator>> {
+  - coleccion : ColeccionFacturas
+  - posicion : int
+}
+
+class IteradorFiltrado <<ConcreteIterator>> {
+  - base : IteradorFacturas
+  - condicion : Predicate<Factura>
+  - proxima : Factura
+}
+
+class ResumenFacturas <<Client>> {
+  - cantidad : int
+  - pendientes : int
+  - parciales : int
+  - pagadas : int
+  - vencidas : int
+  - sumaTotal : BigDecimal
+  - sumaPagado : BigDecimal
+  - sumaSaldo : BigDecimal
+  + {static} calcular(it : IteradorFacturas) : ResumenFacturas
+}
+
+class Factura {
+  - numero : String
+  - total : BigDecimal
+  - saldo : BigDecimal
+  - estado : String
+  + isVencida() : boolean
+}
+
+class FacturaServicio <<Client>>
+class PagoServicio <<Client>>
+
+AgregadoFacturas <|.. ColeccionFacturas
+IteradorFacturas <|.. IteradorSecuencial
+IteradorFacturas <|.. IteradorFiltrado
+ColeccionFacturas ..> IteradorSecuencial : crea
+ColeccionFacturas ..> IteradorFiltrado : crea
+IteradorFiltrado o--> IteradorFacturas : recorre la base
+ColeccionFacturas o--> "*" Factura
+IteradorFacturas ..> Factura : devuelve
+ResumenFacturas ..> IteradorFacturas : recorre
+FacturaServicio ..> AgregadoFacturas : RF-FAC-03 / RF-FAC-04
+PagoServicio ..> AgregadoFacturas : RF-PAG-01 / RF-PAG-03
+
+note bottom of IteradorFiltrado
+  porEstado: estado = Pendiente/Parcial/Pagada
+  conSaldo: saldo > 0 (facturas por pagar)
+  vencidas: fechaVencimiento < hoy y saldo > 0
+end note
+@enduml

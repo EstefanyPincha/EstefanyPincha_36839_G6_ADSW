@@ -1,0 +1,105 @@
+@startuml Patron_Mediator
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Patrón: Mediator (comportamiento)
+Caso de uso Nivel 0: Administrar Sistema y Gestionar Compras (comunicación entre módulos)
+Requisitos (SRS): RNF-07, RF-FAC-01, RF-FAC-02, RF-PAG-01, RF-PROV-01, RF-PROD-01, RF-CAT-01
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F7FBFF
+  BorderColor #2E6DA4
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+hide empty members
+title Patrón Mediator - Desacoplamiento de los módulos del SGC
+
+interface MediadorSGC <<Mediator>> {
+  + notificar(emisor : Colega, e : Evento, actor : Usuario, detalle : String) : void
+  + saldoFacturaBloqueada(c : Connection, idFactura : int) : Factura
+  + pagosDeFactura(c : Connection, idFactura : int) : int
+  + proveedorActivo(c : Connection, id : int) : boolean
+  + productoActivo(c : Connection, id : int) : boolean
+  + categoriaActiva(c : Connection, id : int) : boolean
+  + consultarFacturas(f : FiltroConsulta) : ColeccionFacturas
+  + facturasPorPagar() : ColeccionFacturas
+}
+
+class MediadorSGCConcreto <<ConcreteMediator>> {
+  - autenticacion : AutenticacionServicio
+  - usuarios : UsuarioServicio
+  - bitacora : BitacoraServicio
+  - categorias : CategoriaServicio
+  - proveedores : ProveedorServicio
+  - productos : ProductoServicio
+  - facturas : FacturaServicio
+  - pagos : PagoServicio
+}
+
+abstract class Colega <<Colleague>> {
+  # mediador : MediadorSGC
+  # notificar(e : Evento, actor : Usuario, detalle : String) : void
+}
+
+enum Evento {
+  INICIO_SESION
+  INICIO_FALLIDO
+  CUENTA_BLOQUEADA
+  CIERRE_SESION
+  USUARIO_CREADO
+  CATEGORIA_REGISTRADA
+  PROVEEDOR_REGISTRADO
+  PRODUCTO_REGISTRADO
+  FACTURA_REGISTRADA
+  FACTURA_MODIFICADA
+  PAGO_REGISTRADO
+}
+
+abstract class ServicioBase {
+  # enTransaccion(trabajo) : T
+}
+
+class AutenticacionServicio <<ConcreteColleague>>
+class UsuarioServicio <<ConcreteColleague>>
+class BitacoraServicio <<ConcreteColleague>>
+class CategoriaServicio <<ConcreteColleague>>
+class ProveedorServicio <<ConcreteColleague>>
+class ProductoServicio <<ConcreteColleague>>
+class FacturaServicio <<ConcreteColleague>>
+class PagoServicio <<ConcreteColleague>>
+
+class InicializadorAplicacion {
+  + contextInitialized(e) : void
+}
+
+MediadorSGC <|.. MediadorSGCConcreto
+Colega --> MediadorSGC : conoce solo al mediador
+Colega ..> Evento
+Colega <|-- ServicioBase
+ServicioBase <|-- AutenticacionServicio
+ServicioBase <|-- UsuarioServicio
+ServicioBase <|-- BitacoraServicio
+ServicioBase <|-- CategoriaServicio
+ServicioBase <|-- ProveedorServicio
+ServicioBase <|-- ProductoServicio
+ServicioBase <|-- FacturaServicio
+ServicioBase <|-- PagoServicio
+MediadorSGCConcreto o--> "8" ServicioBase : coordina
+InicializadorAplicacion ..> MediadorSGCConcreto : construye al iniciar
+
+note bottom of MediadorSGCConcreto
+  Ejemplos: PagoServicio pide al mediador el saldo de la
+  factura; FacturaServicio pregunta si ya tiene pagos y si
+  el proveedor/productos están activos. Todo evento llega
+  al mediador y se registra en la bitácora (RNF-07).
+end note
+@enduml

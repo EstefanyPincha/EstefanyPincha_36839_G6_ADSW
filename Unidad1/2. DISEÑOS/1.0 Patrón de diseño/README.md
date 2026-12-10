@@ -91,3 +91,13 @@ src/main/java/ec/trofeossanchez/sgc/
 │              IteradorSecuencial, IteradorFiltrado, ResumenFacturas → Iterator
 └── servicio/  ServicioBase (extends Colega) y los servicios de cada módulo
 ```
+
+## Documentación por patrón
+
+Cada patrón está en su propia carpeta, con su justificación, la trazabilidad con el SRS, el código PlantUML y el diagrama obtenido:
+
+| Carpeta | Contenido |
+|---|---|
+| [State](State/) | `Patron_State_SGC.pdf`, `Patron_State_Clases.puml/.png`, `Patron_State_Estados.puml/.png` (RF-SIS-01) |
+| [Mediator](Mediator/) | `Patron_Mediator_SGC.pdf`, `Patron_Mediator.puml/.png` (RNF-07, RF-FAC-01/02, RF-PAG-01) |
+| [Iterator](Iterator/) | `Patron_Iterator_SGC.pdf`, `Patron_Iterator.puml/.png` (RF-FAC-03/04, RF-PAG-01/03) |

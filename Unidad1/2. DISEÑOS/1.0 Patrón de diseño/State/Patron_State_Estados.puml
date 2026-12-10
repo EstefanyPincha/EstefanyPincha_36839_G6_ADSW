@@ -1,0 +1,43 @@
+@startuml Patron_State_Estados
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Patrón: State (comportamiento)
+Caso de uso Nivel 0: Administrar Sistema → Iniciar Sesión
+Requisitos (SRS): RF-SIS-01
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v1.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F7FBFF
+  BorderColor #2E6DA4
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+hide empty members
+title Patrón State - Transiciones de la cuenta al iniciar sesión
+
+[*] --> EstadoSinCuenta : usuario no existe
+[*] --> EstadoInactiva : inactivo o fecha de\nfinalización vencida
+[*] --> EstadoBloqueada : bloqueadoHasta vigente
+[*] --> EstadoActiva : cuenta activa
+
+state EstadoActiva : clave correcta → ingreso y reinicia intentos
+state EstadoActiva : clave incorrecta → intentos + 1
+state EstadoBloqueada : rechaza el ingreso hasta\nque pasen 15 minutos
+state EstadoInactiva : rechaza siempre
+state EstadoSinCuenta : mensaje genérico\n(no revela si existe)
+
+EstadoActiva --> EstadoActiva : clave incorrecta\n[intentos < 5]
+EstadoActiva --> EstadoBloqueada : 5.º intento fallido /\nregistra CUENTA_BLOQUEADA
+EstadoBloqueada --> EstadoActiva : pasaron 15 min /\nregistra CUENTA_DESBLOQUEADA
+EstadoActiva --> [*] : ingreso exitoso
+EstadoInactiva --> [*]
+EstadoSinCuenta --> [*]
+@enduml
