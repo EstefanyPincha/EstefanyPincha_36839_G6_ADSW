@@ -1,0 +1,86 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="u" value="${sessionScope.usuarioSesion}"/>
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><c:out value="${titulo}"/> · SGC Trofeos Sánchez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${ctx}/css/sgc.css">
+<script src="${ctx}/js/sgc.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleMobileSidebar(false)"></div>
+  <%-- Menú lateral: solo módulos habilitados para el rol (RF-SIS-06) --%>
+  <nav class="sidebar" id="sidebar-nav">
+    <div class="s-logo">
+      <div class="s-logo-icon"><i data-lucide="trophy"></i></div>
+      <div><div class="s-logo-text">SGC</div><div class="s-logo-sub">Trofeos Sánchez</div></div>
+      <button class="s-collapse-btn" onclick="toggleSidebarCollapse()" title="Colapsar menú"><i data-lucide="chevrons-left"></i></button>
+    </div>
+    <c:set var="bloqueAnterior" value=""/>
+    <c:forEach var="m" items="${u.rol.modulosMenu}">
+      <c:if test="${m.bloque ne bloqueAnterior}">
+        <div class="s-section"><c:out value="${m.bloque}"/></div>
+        <c:set var="bloqueAnterior" value="${m.bloque}"/>
+      </c:if>
+      <div class="s-nav">
+        <a class="s-item ${moduloActual eq m ? 'active' : ''}" href="${ctx}${m.ruta}">
+          <i data-lucide="${m.icono}"></i><span><c:out value="${m.etiqueta}"/></span>
+        </a>
+      </div>
+    </c:forEach>
+    <div class="s-user">
+      <div class="av" style="background:var(--primary)"><c:out value="${u.iniciales}"/></div>
+      <div class="s-user-info">
+        <div class="nm"><c:out value="${u.nombre}"/></div>
+        <div class="rl"><c:out value="${u.rol.nombre}"/></div>
+      </div>
+    </div>
+    <form class="s-logout" method="post" action="${ctx}/logout" style="padding-bottom:14px">
+      <button type="submit"><i data-lucide="log-out"></i><span>Cerrar sesión</span></button>
+    </form>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-left">
+        <button class="hamburger" onclick="toggleMobileSidebar()"><i data-lucide="menu"></i></button>
+        <div>
+          <h1><c:out value="${titulo}"/></h1>
+          <div class="bc"><i data-lucide="home"></i><i data-lucide="chevron-right"></i>
+            <span><c:out value="${empty moduloActual ? '' : moduloActual.bloque}"/></span>
+            <i data-lucide="chevron-right"></i><span><c:out value="${titulo}"/></span></div>
+        </div>
+      </div>
+      <div class="tb-right">
+        <button class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar tema"><i data-lucide="moon"></i></button>
+        <div class="tb-user" onclick="toggleDropdown('user-dd', event)">
+          <div><div class="name"><c:out value="${u.nombre}"/></div><div class="role"><c:out value="${u.rol.modo}"/></div></div>
+          <div class="avatar"><c:out value="${u.iniciales}"/></div>
+          <div class="dropdown hidden" id="user-dd">
+            <form method="post" action="${ctx}/logout">
+              <button type="submit" class="dropdown-item danger"><i data-lucide="log-out"></i> Cerrar sesión</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <c:if test="${not empty sessionScope.flashMensaje}">
+        <div class="alert ${sessionScope.flashTipo eq 'ok' ? 'alert-ok' : 'alert-error'}">
+          <i data-lucide="${sessionScope.flashTipo eq 'ok' ? 'check-circle' : 'x-circle'}"></i>
+          <div><c:out value="${sessionScope.flashMensaje}"/></div>
+        </div>
+        <c:remove var="flashMensaje" scope="session"/>
+        <c:remove var="flashTipo" scope="session"/>
+      </c:if>
+      <c:if test="${not empty error}">
+        <div class="alert alert-error"><i data-lucide="x-circle"></i><div><c:out value="${error}"/></div></div>
+      </c:if>
