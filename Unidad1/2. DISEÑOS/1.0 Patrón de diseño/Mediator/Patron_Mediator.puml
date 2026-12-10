@@ -4,6 +4,7 @@
 Patrón: Mediator (comportamiento)
 Caso de uso Nivel 0: Administrar Sistema y Gestionar Compras (comunicación entre módulos)
 Requisitos (SRS): RNF-07, RF-FAC-01, RF-FAC-02, RF-PAG-01, RF-PROV-01, RF-PROD-01, RF-CAT-01
+Historias Jira: SCRUM-15, SCRUM-16, SCRUM-37, SCRUM-38, SCRUM-13, SCRUM-33, SCRUM-26 (Finalizado)
 Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
 Versión: v1.0
 Fecha: 09/12/2026

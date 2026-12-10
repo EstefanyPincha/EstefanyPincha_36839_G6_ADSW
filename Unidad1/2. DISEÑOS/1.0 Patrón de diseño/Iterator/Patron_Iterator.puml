@@ -4,6 +4,7 @@
 Patrón: Iterator (comportamiento)
 Caso de uso Nivel 0: Gestionar Compras → Facturas y Pagos
 Requisitos (SRS): RF-FAC-03, RF-FAC-04, RF-PAG-01, RF-PAG-03
+Historias Jira: SCRUM-39, SCRUM-40, SCRUM-38, SCRUM-18 (Finalizado)
 Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
 Versión: v1.0
 Fecha: 09/12/2026

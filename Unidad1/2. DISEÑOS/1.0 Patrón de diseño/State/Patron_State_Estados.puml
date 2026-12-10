@@ -4,6 +4,7 @@
 Patrón: State (comportamiento)
 Caso de uso Nivel 0: Administrar Sistema → Iniciar Sesión
 Requisitos (SRS): RF-SIS-01
+Historias Jira: SCRUM-1, SCRUM-9, SCRUM-15 (Finalizado); SCRUM-25 (Por hacer)
 Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
 Versión: v1.0
 Fecha: 09/12/2026

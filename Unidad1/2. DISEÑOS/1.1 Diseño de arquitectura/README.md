@@ -1,5 +1,7 @@
 # 1.1 Diseño de arquitectura
 
+> **Estado: PENDIENTE.** La docente aún no solicita este entregable (el tema de arquitectura no se ha visto en clase). Los archivos son un borrador y no forman parte de la entrega actual ni de la matriz de trazabilidad.
+
 Arquitectura del SGC «Trofeos Sánchez»: aplicación web en capas (MVC) con Jakarta EE, Payara Server 7 y SQL Server.
 
 | Archivo | Contenido |

@@ -2,7 +2,7 @@
 /'
 === METADATOS DE TRAZABILIDAD ===
 Diagrama: Arquitectura física (despliegue)
-Requisitos (SRS): RNF-03 rendimiento, RNF-05 disponibilidad, RNF-08 seguridad
+Requisitos (SRS): RNF-04 disponibilidad y tiempo de respuesta, RNF-08 protección de credenciales y sesiones
 Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
 Versión: v1.0
 Fecha: 09/12/2026

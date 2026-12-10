@@ -96,8 +96,10 @@ src/main/java/ec/trofeossanchez/sgc/
 
 Cada patrón está en su propia carpeta, con su justificación, la trazabilidad con el SRS, el código PlantUML y el diagrama obtenido:
 
-| Carpeta | Contenido |
-|---|---|
-| [State](State/) | `Patron_State_SGC.pdf`, `Patron_State_Clases.puml/.png`, `Patron_State_Estados.puml/.png` (RF-SIS-01) |
-| [Mediator](Mediator/) | `Patron_Mediator_SGC.pdf`, `Patron_Mediator.puml/.png` (RNF-07, RF-FAC-01/02, RF-PAG-01) |
-| [Iterator](Iterator/) | `Patron_Iterator_SGC.pdf`, `Patron_Iterator.puml/.png` (RF-FAC-03/04, RF-PAG-01/03) |
+| Carpeta | Contenido | Requisitos | Historias Jira |
+|---|---|---|---|
+| [State](State/) | `Patron_State_SGC.pdf`, `Patron_State_Clases.puml/.png`, `Patron_State_Estados.puml/.png` | RF-SIS-01, RNF-02, RNF-07 | SCRUM-1, SCRUM-9, SCRUM-15 |
+| [Mediator](Mediator/) | `Patron_Mediator_SGC.pdf`, `Patron_Mediator.puml/.png` | RNF-07, RF-FAC-01/02, RF-PAG-01, RF-PROV-01, RF-PROD-01, RF-CAT-01 | SCRUM-15, 16, 37, 38, 13, 33, 26 |
+| [Iterator](Iterator/) | `Patron_Iterator_SGC.pdf`, `Patron_Iterator.puml/.png` | RF-FAC-03/04, RF-PAG-01/03 | SCRUM-39, 40, 38, 18 |
+
+Cada PDF incluye: descripción, trazabilidad con el SRS y Jira, justificación (problema, solución, beneficios y limitaciones), aplicación técnica, conclusiones y recomendaciones, código PlantUML y diagrama. La relación completa requisito → Jira → diseño → código está en la [Matriz de Trazabilidad](../Matriz%20de%20Trazabilidad/).
