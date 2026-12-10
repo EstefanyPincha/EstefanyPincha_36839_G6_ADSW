@@ -10,4 +10,4 @@
 | [1.4 Diagramas de Componentes](1.4%20Diagramas%20de%20Componentes/) | Componentes de todos los módulos | Entregado |
 | [1.5 Diagramas ER](1.5%20Diagramas%20ER/) | Modelo entidad-relación completo | Entregado |
 
-Los diagramas cubren los 43 requisitos del SRS (35 RF y 8 RNF). El código v1 implementa solo las 19 historias *Finalizado* en Jira.
+Los diagramas cubren los 43 requisitos del SRS (35 RF y 8 RNF). El código v1 implementa 19 de las 43 historias; en Jira figuran *En curso* (no *Finalizado*).

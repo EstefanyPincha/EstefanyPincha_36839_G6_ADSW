@@ -26,7 +26,7 @@ Codigo/
 ## 1. Alcance: lo finalizado en Jira al 09/12/2026
 
 El alcance sigue el backlog del proyecto en Jira (tablero SCRUM). Se implementan las
-**19 historias en estado *Finalizado***; las que siguen *Por hacer* o *En revisión* quedan fuera.
+**19 historias ya implementadas** (en Jira figuran *En curso*); las que siguen *Por hacer* y RF-PROV-02 quedan fuera.
 
 | Bloque | Implementado | Historias (Jira) |
 |---|---|---|
