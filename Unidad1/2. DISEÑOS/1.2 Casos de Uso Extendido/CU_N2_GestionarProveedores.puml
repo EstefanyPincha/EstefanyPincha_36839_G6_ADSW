@@ -1,0 +1,68 @@
+@startuml CU_N2_GestionarProveedores
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Casos de uso extendido - Nivel 2 - Gestionar Proveedores
+Requisitos: RF-PROV-01, RF-PROV-02, RF-PROV-03, RF-PROV-04, RF-PROV-05, RNF-07
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam actorStyle default
+skinparam ArrowColor #333333
+skinparam rectangle {
+  RoundCorner 60
+  BackgroundColor #F1F8F1
+  BorderColor #3B7D3B
+  BorderThickness 2
+  FontStyle bold
+  FontSize 15
+}
+skinparam usecase {
+  BackgroundColor #D5E8D4
+  BorderColor #3B7D3B
+  FontSize 12
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+
+actor "Analista de Compras" as AN
+actor "Gerente General" as GG
+
+rectangle "NIVEL 2 — GESTIONAR PROVEEDORES" {
+  usecase "Registrar Proveedor\n(RF-PROV-01)" as P1
+  usecase "Modificar Proveedor\n(RF-PROV-02)" as P2
+  usecase "Aplicar Filtros Prov.\n(RF-PROV-03)" as P3
+  usecase "Visualizar Panel Prov.\n(RF-PROV-04)" as P4
+  usecase "Inactivar Proveedor\n(RF-PROV-05)" as P5
+  usecase "Asignar Categoría Prov." as AC
+  usecase "Validar RUC (SRI)" as RUC
+  usecase "Registrar en Bitácora" as BIT
+}
+
+AN --> P1
+AN --> P2
+AN --> P3
+AN --> P5
+P3 <-- GG
+P4 <-- GG
+
+P1 ..> AC : <<include>>
+P1 ..> RUC : <<include>>
+P2 ..> RUC : <<include>>
+P3 ..> P4 : <<extend>>
+P1 ..> BIT : <<include>>
+P2 ..> BIT : <<include>>
+P5 ..> BIT : <<include>>
+
+note bottom of P5
+  Baja lógica: el proveedor inactivo no se
+  ofrece en nuevas facturas, pero conserva
+  su historial.
+end note
+@enduml

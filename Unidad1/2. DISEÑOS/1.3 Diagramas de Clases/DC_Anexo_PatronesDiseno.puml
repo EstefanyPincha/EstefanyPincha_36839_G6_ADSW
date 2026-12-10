@@ -1,15 +1,17 @@
 @startuml DC_PatronesDiseno
 /'
 === METADATOS DE TRAZABILIDAD ===
-Diagrama: Diagrama de clases - Patrones State, Mediator e Iterator
+Diagrama: Anexo - Diagrama de clases de los patrones State, Mediator e Iterator
 Requisitos: RF-SIS-01 (State), RNF-07 y comunicación entre módulos (Mediator),
             RF-FAC-03/04 y RF-PAG-01/03 (Iterator)
-Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez» - Nivel 0
-Versión: v1.0
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
 Fecha: 09/12/2026
 Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
 '/
-title Diagrama de Clases - Patrones de diseño (State, Mediator, Iterator)
+title Anexo - Patrones de diseño aplicados en la implementación (State, Mediator, Iterator)
+skinparam defaultFontName Arial
+skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam class {
   BackgroundColor #F7FBFF

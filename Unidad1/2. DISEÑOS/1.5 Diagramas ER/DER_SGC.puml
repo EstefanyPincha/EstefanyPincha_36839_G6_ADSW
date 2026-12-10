@@ -2,14 +2,16 @@
 /'
 === METADATOS DE TRAZABILIDAD ===
 Diagrama: Diagrama entidad-relación - Base de datos SGC_TrofeosSanchez
-Fuente: Codigo/BaseDatos/SGC_Nivel0.sql
-Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez» - Nivel 0
-Versión: v1.0
+Requisitos: todos los RF y RNF-02, RNF-05, RNF-07, RNF-08
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
 Fecha: 09/12/2026
 Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
 '/
-title Diagrama Entidad-Relación - SGC_TrofeosSanchez (SQL Server)
+title Diagrama Entidad-Relación - Base de datos SGC_TrofeosSanchez (SQL Server)
 hide circle
+skinparam defaultFontName Arial
+skinparam shadowing false
 skinparam linetype ortho
 skinparam class {
   BackgroundColor #F7FBFF
@@ -47,6 +49,27 @@ entity "Bitacora" as Bitacora {
   * fecha : DATETIME2
   * accion : VARCHAR(40)
   detalle : VARCHAR(400)
+}
+
+entity "TokenRestablecimiento" as Token {
+  * id_token : INT <<PK, IDENTITY>>
+  --
+  * id_usuario : INT <<FK>>
+  * token : CHAR(64) <<UQ>>
+  * fecha_creacion : DATETIME2
+  * fecha_expiracion : DATETIME2  (+30 min)
+  * usado : BIT
+}
+
+entity "Notificacion" as Notif {
+  * id_notificacion : INT <<PK, IDENTITY>>
+  --
+  * id_factura : INT <<FK>>
+  * id_usuario : INT <<FK>>
+  * tipo : VARCHAR(10)  (INTERNA / CORREO)
+  * mensaje : VARCHAR(300)
+  * fecha_envio : DATETIME2
+  * leida : BIT
 }
 
 entity "Categoria" as Categoria {
@@ -122,6 +145,9 @@ Proveedor ||--o{ Factura : emite
 Factura ||--|{ Detalle : contiene
 Producto ||--o{ Detalle : se_detalla_en
 Factura ||--o{ Pago : recibe
+Usuario ||--o{ Token : solicita
+Factura ||--o{ Notif : genera
+Usuario ||--o{ Notif : recibe
 
 note bottom of Pago
   Vista vw_FacturaResumen: pagado, saldo y

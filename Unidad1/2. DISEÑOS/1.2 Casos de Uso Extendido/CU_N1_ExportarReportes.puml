@@ -1,0 +1,68 @@
+@startuml CU_N1_ExportarReportes
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Casos de uso extendido - Nivel 1 - Exportar Reportes
+Requisitos: RF-REP-02, RF-REP-03, RF-REP-04, RF-REP-05, RF-REP-06, RNF-01
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam actorStyle default
+skinparam ArrowColor #333333
+skinparam rectangle {
+  RoundCorner 60
+  BackgroundColor #F5F9FF
+  BorderColor #2E6DA4
+  BorderThickness 2
+  FontStyle bold
+  FontSize 15
+}
+skinparam usecase {
+  BackgroundColor #DAE8FC
+  BorderColor #2E6DA4
+  FontSize 12
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+
+actor "Gerente General" as GG
+
+rectangle "NIVEL 1 — EXPORTAR REPORTES" {
+  usecase "Reporte de Facturas\n(RF-REP-02)" as R2
+  usecase "Reporte de Pagos\n(RF-REP-03)" as R3
+  usecase "Reporte de Proveedores\n(RF-REP-04)" as R4
+  usecase "Reporte de Productos\n(RF-REP-06)" as R6
+  usecase "Aplicar Filtros" as FIL
+  usecase "Exportar Reporte\n(RF-REP-05)" as R5
+  usecase "Generar PDF" as PDF
+  usecase "Generar Excel (.xlsx)" as XLS
+}
+
+GG --> R2
+GG --> R3
+GG --> R4
+GG --> R6
+
+FIL ..> R2 : <<extend>>
+FIL ..> R3 : <<extend>>
+FIL ..> R4 : <<extend>>
+FIL ..> R6 : <<extend>>
+R2 ..> R5 : <<include>>
+R3 ..> R5 : <<include>>
+R4 ..> R5 : <<include>>
+R6 ..> R5 : <<include>>
+PDF ..> R5 : <<extend>>
+XLS ..> R5 : <<extend>>
+
+note bottom of R5
+  Solo rol Gerente General (RNF-01).
+  Descarga en máx. 5 s; el nombre del archivo
+  incluye tipo de reporte y fecha.
+end note
+@enduml

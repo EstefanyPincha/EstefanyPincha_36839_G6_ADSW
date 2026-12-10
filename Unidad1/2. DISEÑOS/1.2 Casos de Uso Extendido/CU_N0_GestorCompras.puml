@@ -1,0 +1,57 @@
+@startuml CU_N0_GestorCompras
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Casos de uso extendido - Nivel 0 - Sistema de Gestión de Compras
+Requisitos: RF-SIS-01..06, RF-FAC-01..04, RF-PROV-01..05, RF-PAG-01..04, RF-PROD-01..05, RF-CAT-01..06, RF-REP-02..06, RNF-01..08
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam actorStyle default
+skinparam ArrowColor #333333
+skinparam rectangle {
+  RoundCorner 60
+  BackgroundColor #FAF8F2
+  BorderColor #8B6B23
+  BorderThickness 2
+  FontStyle bold
+  FontSize 15
+}
+skinparam usecase {
+  BackgroundColor #F3EBDB
+  BorderColor #8B6B23
+  FontSize 12
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+
+actor "Administrador del Sistema" as ADM
+actor "Analista de Compras" as AN
+actor "Gerente General" as GG
+
+rectangle "SISTEMA DE GESTIÓN DE COMPRAS (SGC) — NIVEL 0" {
+  usecase "Administrar Sistema\n(RF-SIS-01 … RF-SIS-06)" as AS
+  usecase "Gestionar Compras\n(RF-FAC, RF-PROV, RF-PAG,\nRF-PROD, RF-CAT)" as GC
+  usecase "Exportar Reportes\n(RF-REP-02 … RF-REP-06)" as ER
+  usecase "Iniciar Sesión\n(RF-SIS-01)" as IS
+}
+
+ADM --> AS
+AN --> GC
+GC <-- GG
+ER <-- GG
+GC ..> IS : <<include>>
+ER ..> IS : <<include>>
+
+note bottom of ER
+  Transversales: RNF-01 control de acceso por rol,
+  RNF-02/RNF-08 credenciales y sesiones,
+  RNF-07 bitácora de auditoría.
+end note
+@enduml

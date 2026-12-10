@@ -1,0 +1,69 @@
+@startuml CU_N1_GestionarCompras
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Casos de uso extendido - Nivel 1 - Gestionar Compras
+Requisitos: RF-PROV-01..05, RF-FAC-01..04, RF-PAG-01..04, RF-PROD-01..05, RF-CAT-01..06, RNF-04, RNF-05, RNF-07
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam actorStyle default
+skinparam ArrowColor #333333
+skinparam rectangle {
+  RoundCorner 60
+  BackgroundColor #F5F9FF
+  BorderColor #2E6DA4
+  BorderThickness 2
+  FontStyle bold
+  FontSize 15
+}
+skinparam usecase {
+  BackgroundColor #DAE8FC
+  BorderColor #2E6DA4
+  FontSize 12
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+
+actor "Analista de Compras" as AN
+actor "Gerente General" as GG
+actor "Administrador del Sistema" as ADM
+
+rectangle "NIVEL 1 — GESTIONAR COMPRAS" {
+  usecase "Gestionar Proveedores\n(RF-PROV-01 … 05)" as PROV
+  usecase "Gestionar Facturas\n(RF-FAC-01 … 04)" as FAC
+  usecase "Gestionar Pagos\n(RF-PAG-01 … 04)" as PAG
+  usecase "Gestionar Productos\n(RF-PROD-01 … 05)" as PROD
+  usecase "Gestionar Categoría\n(RF-CAT-01 … 06)" as CAT
+  usecase "Registrar en Bitácora\n(RNF-07)" as BIT
+}
+
+AN --> PROV
+AN --> FAC
+AN --> PAG
+AN --> PROD
+AN --> CAT
+PROV <-- GG
+FAC <-- GG
+PAG <-- GG
+PROD <-- GG
+CAT <-- ADM
+
+PROV ..> BIT : <<include>>
+FAC ..> BIT : <<include>>
+PAG ..> BIT : <<include>>
+PROD ..> BIT : <<include>>
+CAT ..> BIT : <<include>>
+
+note bottom of BIT
+  RNF-05: cada registro se guarda en una
+  transacción atómica. RNF-04: respuesta
+  máxima de 3 s en registro y consulta.
+end note
+@enduml

@@ -1,0 +1,70 @@
+@startuml CU_N1_AdministrarSistema
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Casos de uso extendido - Nivel 1 - Administrar Sistema
+Requisitos: RF-SIS-01, RF-SIS-02, RF-SIS-03, RF-SIS-04, RF-SIS-05, RF-SIS-06, RNF-01, RNF-02, RNF-07, RNF-08
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam actorStyle default
+skinparam ArrowColor #333333
+skinparam rectangle {
+  RoundCorner 60
+  BackgroundColor #F5F9FF
+  BorderColor #2E6DA4
+  BorderThickness 2
+  FontStyle bold
+  FontSize 15
+}
+skinparam usecase {
+  BackgroundColor #DAE8FC
+  BorderColor #2E6DA4
+  FontSize 12
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+
+actor "Administrador del Sistema" as ADM
+actor "Usuario autenticado\n(Analista / Gerente)" as US
+
+rectangle "NIVEL 1 — ADMINISTRAR SISTEMA" {
+  usecase "Iniciar Sesión\n(RF-SIS-01)" as SIS01
+  usecase "Cerrar Sesión\n(RF-SIS-02)" as SIS02
+  usecase "Restablecer Contraseña\n(RF-SIS-03)" as SIS03
+  usecase "Gestionar Perfil\n(RF-SIS-04)" as SIS04
+  usecase "Gestionar Usuarios\n(RF-SIS-05)" as SIS05
+  usecase "Validar Rol\n(RF-SIS-06)" as SIS06
+  usecase "Verificar Credenciales\n(bcrypt — RNF-02)" as CRED
+  usecase "Bloquear Cuenta 15 min\n(5 intentos fallidos)" as BLOQ
+  usecase "Enviar Enlace por Correo\n(expira en 30 min)" as MAIL
+  usecase "Cerrar Sesión por\nInactividad (RNF-08)" as TOUT
+  usecase "Registrar en Bitácora\n(RNF-07)" as BIT
+}
+
+ADM --> SIS01
+ADM --> SIS02
+ADM --> SIS03
+ADM --> SIS04
+ADM --> SIS05
+SIS01 <-- US
+SIS02 <-- US
+SIS03 <-- US
+SIS04 <-- US
+
+SIS01 ..> CRED : <<include>>
+SIS01 ..> SIS06 : <<include>>
+SIS01 ..> BIT : <<include>>
+BLOQ ..> SIS01 : <<extend>>
+SIS03 ..> SIS01 : <<extend>>
+SIS03 ..> MAIL : <<include>>
+TOUT ..> SIS02 : <<extend>>
+SIS05 ..> BIT : <<include>>
+SIS04 ..> BIT : <<include>>
+@enduml

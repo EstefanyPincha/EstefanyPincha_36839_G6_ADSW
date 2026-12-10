@@ -1,0 +1,70 @@
+@startuml CU_N2_GestionarFacturas
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Casos de uso extendido - Nivel 2 - Gestionar Facturas
+Requisitos: RF-FAC-01, RF-FAC-02, RF-FAC-03, RF-FAC-04, RNF-03, RNF-05, RNF-07
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam actorStyle default
+skinparam ArrowColor #333333
+skinparam rectangle {
+  RoundCorner 60
+  BackgroundColor #F1F8F1
+  BorderColor #3B7D3B
+  BorderThickness 2
+  FontStyle bold
+  FontSize 15
+}
+skinparam usecase {
+  BackgroundColor #D5E8D4
+  BorderColor #3B7D3B
+  FontSize 12
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+
+actor "Analista de Compras" as AN
+actor "Gerente General" as GG
+
+rectangle "NIVEL 2 — GESTIONAR FACTURAS" {
+  usecase "Registrar Factura\n(RF-FAC-01)" as F1
+  usecase "Modificar Factura\n(RF-FAC-02)" as F2
+  usecase "Aplicar Filtros Factura\n(RF-FAC-03)" as F3
+  usecase "Visualizar Panel Factura\n(RF-FAC-04)" as F4
+  usecase "Seleccionar Proveedor\n(activo)" as SP
+  usecase "Agregar Detalle\n(producto, cantidad, precio)" as DET
+  usecase "Adjuntar PDF\nde la Factura" as PDF
+  usecase "Validar que no\ntenga Pagos" as NP
+  usecase "Registrar en Bitácora" as BIT
+}
+
+AN --> F1
+AN --> F2
+AN --> F3
+F3 <-- GG
+F4 <-- GG
+AN --> F4
+
+F1 ..> SP : <<include>>
+F2 ..> SP : <<include>>
+F1 ..> DET : <<include>>
+PDF ..> F1 : <<extend>>
+F2 ..> NP : <<include>>
+F3 ..> F4 : <<extend>>
+F1 ..> BIT : <<include>>
+F2 ..> BIT : <<include>>
+
+note bottom of F1
+  Número NNN-NNN-NNNNNNNNN único por proveedor;
+  total calculado de los ítems; guardado en
+  una sola transacción (RNF-05).
+end note
+@enduml

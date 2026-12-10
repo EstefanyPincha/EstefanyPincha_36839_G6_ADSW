@@ -1,152 +1,191 @@
 @startuml DC_ModeloDominio
 /'
 === METADATOS DE TRAZABILIDAD ===
-Diagrama: Diagrama de clases - Modelo de dominio (paquete modelo)
-Requisitos: RF-SIS-01/05/06, RF-CAT-01, RF-PROV-01, RF-PROD-01, RF-FAC-01..04, RF-PAG-01..03
-Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez» - Nivel 0
-Versión: v1.0
+Diagrama: Diagrama de clases - Modelo de dominio (todos los requisitos)
+Requisitos: RF-SIS-01..06, RF-FAC-01..04, RF-PROV-01..05, RF-PAG-01..04,
+            RF-PROD-01..05, RF-CAT-01..06, RF-REP-02..06, RNF-01, RNF-02, RNF-07, RNF-08
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
 Fecha: 09/12/2026
 Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
 '/
-title Diagrama de Clases - Modelo de dominio (ec.trofeossanchez.sgc.modelo)
+title Diagrama de Clases - Modelo de dominio del SGC
+skinparam defaultFontName Arial
+skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam class {
   BackgroundColor #F7FBFF
-  BorderColor #2F5597
+  BorderColor #2E6DA4
 }
 hide empty members
 
-enum Rol <<enumeration>> {
-  ADMINISTRADOR
-  ANALISTA
-  GERENTE
-  --
-  - id : int
-  - nombre : String
-  - puedeEditar : boolean
-  - modulos : Set<Modulo>
-  + puedeAcceder(m : Modulo) : boolean
-  + getPaginaInicio() : String
-  + {static} desdeId(id : int) : Rol
+package "Administrar Sistema" #F5F9FF {
+  enum Rol {
+    ADMINISTRADOR
+    ANALISTA
+    GERENTE
+    --
+    + puedeAcceder(m : Modulo) : boolean
+    + puedeEditar() : boolean
+    + puedeExportar() : boolean
+  }
+  class Usuario {
+    - id : int
+    - nombre : String
+    - usuario : String
+    - correo : String
+    - telefono : String
+    - passwordHash : String
+    - activo : boolean
+    - fechaCreacion : LocalDateTime
+    - fechaFinalizacion : LocalDate
+    - intentosFallidos : int
+    - bloqueadoHasta : LocalDateTime
+    + iniciarSesion(clave : String) : boolean
+    + cerrarSesion() : void
+    + actualizarPerfil(nombre, correo, telefono) : void
+    + cambiarContrasena(nueva : String) : void
+    + estaBloqueado() : boolean
+  }
+  class TokenRestablecimiento {
+    - token : String
+    - fechaCreacion : LocalDateTime
+    - fechaExpiracion : LocalDateTime
+    - usado : boolean
+    + esValido() : boolean
+  }
+  class RegistroBitacora {
+    - id : long
+    - fecha : LocalDateTime
+    - accion : String
+    - detalle : String
+  }
 }
 
-enum Modulo <<enumeration>> {
-  INICIO
-  FACTURAS
-  PAGOS
-  PROVEEDORES
-  PRODUCTOS
-  CATEGORIAS
-  USUARIOS
-  BITACORA
-  + isCompras() : boolean
+package "Gestionar Compras" #F1F8F1 {
+  class Categoria {
+    - id : int
+    - codigo : String «CAT-NNN»
+    - nombre : String
+    - activo : boolean
+    + inactivar() : void
+    + puedeEliminarse() : boolean
+  }
+  class Proveedor {
+    - id : int
+    - ruc : String «13 dígitos»
+    - razonSocial : String
+    - direccion : String
+    - ciudad : String
+    - telefono : String
+    - activo : boolean
+    + validarRuc() : boolean
+    + inactivar() : void
+  }
+  class Producto {
+    - id : int
+    - codigo : String «AAA-NNNNN»
+    - nombre : String
+    - precioUnitario : BigDecimal
+    - activo : boolean
+    + inactivar() : void
+  }
+  class Factura {
+    - id : int
+    - numero : String «NNN-NNN-NNNNNNNNN»
+    - fechaEmision : LocalDate
+    - fechaVencimiento : LocalDate
+    - total : BigDecimal
+    - pdfRuta : String
+    + calcularTotal() : BigDecimal
+    + calcularSaldo() : BigDecimal
+    + getEstado() : EstadoFactura
+    + tienePagos() : boolean
+    + estaVencida() : boolean
+  }
+  class DetalleFactura {
+    - cantidad : int
+    - precioUnitario : BigDecimal
+    + getSubtotal() : BigDecimal
+  }
+  enum EstadoFactura {
+    PENDIENTE
+    PARCIAL
+    PAGADA
+  }
+  class Pago {
+    - id : int
+    - monto : BigDecimal
+    - fechaPago : LocalDate
+    - formaPago : FormaPago
+    - numTransferencia : String
+    - numDocumento : String
+    - numCheque : String
+    - evidenciaRuta : String
+  }
+  enum FormaPago {
+    EFECTIVO
+    TRANSFERENCIA
+    CHEQUE
+  }
+  class Notificacion {
+    - id : int
+    - fechaEnvio : LocalDateTime
+    - tipo : String «interna / correo»
+    - mensaje : String
+    - leida : boolean
+  }
 }
 
-class Usuario {
-  - id : int
-  - nombre : String
-  - usuario : String
-  - correo : String
-  - telefono : String
-  - passwordHash : String
-  - activo : boolean
-  - fechaCreacion : LocalDateTime
-  - fechaFinalizacion : LocalDate
-  - intentosFallidos : int
-  - bloqueadoHasta : LocalDateTime
-}
-
-class RegistroBitacora {
-  - id : long
-  - usuario : String
-  - fecha : LocalDateTime
-  - accion : String
-  - detalle : String
-}
-
-class Categoria {
-  - id : int
-  - codigo : String  «CAT-NNN»
-  - nombre : String
-  - activo : boolean
-}
-
-class Proveedor {
-  - id : int
-  - ruc : String  «13 dígitos»
-  - razonSocial : String
-  - direccion : String
-  - ciudad : String
-  - telefono : String
-  - activo : boolean
-}
-
-class Producto {
-  - id : int
-  - codigo : String  «AAA-NNNNN»
-  - nombre : String
-  - precioUnitario : BigDecimal
-  - activo : boolean
-}
-
-class Factura {
-  - id : int
-  - numero : String  «NNN-NNN-NNNNNNNNN»
-  - fechaEmision : LocalDate
-  - fechaVencimiento : LocalDate
-  - total : BigDecimal
-  - pagado : BigDecimal
-  - saldo : BigDecimal
-  - estado : String
-  - pdfRuta : String
-  + isTienePagos() : boolean
-  + isVencida() : boolean
-  + getDiasParaVencer() : long
-}
-
-class DetalleFactura {
-  - idProducto : int
-  - cantidad : int
-  - precioUnitario : BigDecimal
-  + getSubtotal() : BigDecimal
-}
-
-class Pago {
-  - idPago : Integer
-  - monto : BigDecimal
-  - fechaPago : LocalDate
-  - formaPago : String
-  - numTransferencia : String
-  - numDocumento : String
-  - numCheque : String
-  - evidenciaRuta : String
-}
-
-class FiltroConsulta {
-  - desde : LocalDate
-  - hasta : LocalDate
-  - idProveedor : Integer
-  - idCategoria : Integer
-  - estado : String
-  - texto : String
-  + validar() : String
-}
-
-class ResumenPagos {
-  - numPagos : int
-  - totalPagado : BigDecimal
-  - totalPendiente : BigDecimal
-  - facturasVencidas : int
-  - saldoVencido : BigDecimal
+package "Exportar Reportes" #FAF8F2 {
+  class FiltroConsulta {
+    - desde : LocalDate
+    - hasta : LocalDate
+    - estado : String
+    - texto : String
+    + validar() : String
+  }
+  abstract class Reporte {
+    - tipo : TipoReporte
+    - fechaGeneracion : LocalDateTime
+    + nombreArchivo() : String
+    + exportar(formato : FormatoReporte) : byte[]
+  }
+  class ReporteFacturas
+  class ReportePagos
+  class ReporteProveedores
+  class ReporteProductos
+  enum TipoReporte {
+    FACTURAS
+    PAGOS
+    PROVEEDORES
+    PRODUCTOS
+  }
+  enum FormatoReporte {
+    PDF
+    EXCEL
+  }
 }
 
 Usuario "*" --> "1" Rol : tiene
-Rol "1" o-- "*" Modulo : accede a
-RegistroBitacora "*" --> "0..1" Usuario : registra acciones de
+Usuario "1" -- "0..*" TokenRestablecimiento : solicita
+RegistroBitacora "*" --> "0..1" Usuario : acción de
 Proveedor "*" --> "1" Categoria : pertenece a
 Producto "*" --> "1" Categoria : pertenece a
 Factura "*" --> "1" Proveedor : emitida por
 Factura "1" *-- "1..*" DetalleFactura : contiene
 DetalleFactura "*" --> "1" Producto : referencia
+Factura ..> EstadoFactura
 Pago "*" --> "1" Factura : abona a
+Pago --> FormaPago
+Notificacion "*" --> "1" Factura : avisa vencimiento de
+Notificacion "*" --> "1" Usuario : dirigida a
+Reporte <|-- ReporteFacturas
+Reporte <|-- ReportePagos
+Reporte <|-- ReporteProveedores
+Reporte <|-- ReporteProductos
+Reporte --> "1" FiltroConsulta : aplica
+Reporte --> TipoReporte
+Reporte ..> FormatoReporte
+Reporte "*" --> "1" Usuario : generado por (Gerente)
 @enduml

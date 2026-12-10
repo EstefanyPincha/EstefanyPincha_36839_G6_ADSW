@@ -1,0 +1,62 @@
+@startuml CU_N2_GestionarCategoria
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Diagrama: Casos de uso extendido - Nivel 2 - Gestionar Categoría
+Requisitos: RF-CAT-01, RF-CAT-02, RF-CAT-03, RF-CAT-04, RF-CAT-05, RF-CAT-06, RNF-07
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
+Fecha: 09/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+left to right direction
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam actorStyle default
+skinparam ArrowColor #333333
+skinparam rectangle {
+  RoundCorner 60
+  BackgroundColor #F1F8F1
+  BorderColor #3B7D3B
+  BorderThickness 2
+  FontStyle bold
+  FontSize 15
+}
+skinparam usecase {
+  BackgroundColor #D5E8D4
+  BorderColor #3B7D3B
+  FontSize 12
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+
+actor "Analista de Compras" as AN
+actor "Administrador del Sistema" as ADM
+
+rectangle "NIVEL 2 — GESTIONAR CATEGORÍA" {
+  usecase "Registrar Categoría\n(RF-CAT-01)" as C1
+  usecase "Modificar Categoría\n(RF-CAT-02)" as C2
+  usecase "Aplicar Filtros Categoría\n(RF-CAT-03)" as C3
+  usecase "Visualizar Panel Categoría\n(RF-CAT-04)" as C4
+  usecase "Inactivar Categoría\n(RF-CAT-05)" as C5
+  usecase "Eliminar Categoría\n(RF-CAT-06)" as C6
+  usecase "Generar Código CAT-NNN" as GEN
+  usecase "Verificar que no tenga\nProductos ni Proveedores" as VER
+  usecase "Registrar en Bitácora" as BIT
+}
+
+AN --> C1
+AN --> C2
+AN --> C3
+AN --> C5
+C6 <-- ADM
+
+C1 ..> GEN : <<include>>
+C3 ..> C4 : <<extend>>
+C6 ..> VER : <<include>>
+C1 ..> BIT : <<include>>
+C2 ..> BIT : <<include>>
+C5 ..> BIT : <<include>>
+C6 ..> BIT : <<include>>
+@enduml

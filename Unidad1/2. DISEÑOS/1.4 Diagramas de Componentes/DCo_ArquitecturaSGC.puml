@@ -1,74 +1,107 @@
 @startuml DCo_ArquitecturaSGC
 /'
 === METADATOS DE TRAZABILIDAD ===
-Diagrama: Diagrama de componentes - Arquitectura MVC del SGC
-Requisitos: RNF-01 (filtro de seguridad), RNF-05 (transacciones), RNF-07 (bitácora)
-Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez» - Nivel 0
-Versión: v1.0
+Diagrama: Diagrama de componentes - Arquitectura del SGC (todos los módulos)
+Requisitos: RF-SIS, RF-FAC, RF-PROV, RF-PAG, RF-PROD, RF-CAT, RF-REP,
+            RNF-01, RNF-02, RNF-04, RNF-05, RNF-06, RNF-07, RNF-08
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
 Fecha: 09/12/2026
 Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
 '/
-title Diagrama de Componentes - SGC Trofeos Sánchez (Nivel 0)
+title Diagrama de Componentes - SGC Trofeos Sánchez
+skinparam defaultFontName Arial
+skinparam shadowing false
 skinparam componentStyle uml2
 skinparam component {
   BackgroundColor #F7FBFF
-  BorderColor #2F5597
+  BorderColor #2E6DA4
 }
 
-actor "Usuario\n(navegador web)" as User
+actor "Usuario\n(Chrome / Edge ≥ 120)" as User
 
-node "Servidor de aplicaciones Payara 7\n(Jakarta EE 11)" {
+node "Servidor de aplicaciones Payara 7 (Jakarta EE 11)" {
   package "SGC_TrofeosSanchez.war" {
-    package "Vista" {
-      [JSP + JSTL] as JSP
-      [sgc.js / estilos CSS] as JS
+    package "Presentación" {
+      [Vistas JSP + JSTL] as JSP
+      [JavaScript / CSS] as JS
     }
-    package "Controlador" {
-      [FiltroSeguridad] as Filtro
-      [Servlets\n(Login, Logout, Inicio, Usuario,\nBitacora, Categoria, Proveedor,\nProducto, Factura, Pago)] as Servlets
+    package "Control" {
+      [Filtro de Seguridad\n(rol y sesión)] as Filtro
+      [Controlador Sistema\n(login, logout, perfil,\nrestablecer, usuarios, bitácora)] as CSis
+      [Controlador Compras\n(categorías, proveedores,\nproductos, facturas, pagos)] as CCom
+      [Controlador Reportes] as CRep
     }
-    package "Negocio" {
-      [Mediador SGC\n«Mediator»] as Med
-      [Servicios\n(colegas)] as Serv
-      [Autenticación\n«State»] as State
-      [Colección de facturas\n«Iterator»] as Iter
-      [Validador] as Val
+    package "Lógica de negocio" {
+      [Servicio de Autenticación] as SAut
+      [Servicio de Usuarios y Perfil] as SUsr
+      [Servicio de Bitácora\n(usado por todos los servicios)] as SBit
+      [Servicios de Catálogo\n(Categoría, Proveedor, Producto)] as SCat
+      [Servicio de Facturas] as SFac
+      [Servicio de Pagos] as SPag
+      [Servicio de Notificaciones] as SNot
+      [Servicio de Reportes] as SRep
+      [Validador\n(RUC, códigos, montos)] as Val
     }
-    package "Persistencia" {
-      [DAO\n(Usuario, Bitacora, Categoria,\nProveedor, Producto, Factura, Pago)] as DAO
-      [ConexionBD\n(JDBC)] as Con
+    package "Acceso a datos" {
+      [DAO por entidad] as DAO
+      [Conexión JDBC] as Con
     }
-    package "Configuración y utilidades" {
-      [InicializadorAplicacion] as Init
-      [OyenteSesion] as Oyente
-      [AlmacenArchivos\n(PDF y evidencias)] as Alm
+    package "Infraestructura" {
+      [Planificador de tareas\n(cada 24 h)] as Sched
+      [Generador PDF / Excel] as Gen
+      [Cliente de Correo] as Mail
+      [Almacén de Archivos] as Alm
     }
   }
 }
 
 database "SQL Server\nSGC_TrofeosSanchez" as DB
-folder "Sistema de archivos\n(PDF / evidencias)" as FS
+folder "Archivos\n(PDF de facturas,\nevidencias de pago)" as FS
+cloud "Servidor SMTP" as SMTP
 
-interface "HTTP / HTTPS" as HTTP
-interface "JDBC (mssql-jdbc)" as JDBC
+interface "HTTPS" as HTTP
+interface "JDBC" as JDBC
+interface "SMTP" as ISMTP
 
 User --> HTTP
 HTTP - Filtro
-Filtro --> Servlets : autoriza por rol
-Servlets --> JSP : forward
+Filtro --> CSis
+Filtro --> CCom
+Filtro --> CRep
+Filtro ..> JSP : forward a la vista
 JSP ..> JS
-Servlets --> Med : obtiene servicios
-Med --> Serv : coordina
-Serv --> Med : notifica eventos
-Serv --> State
-Serv --> Iter
-Serv --> Val
-Serv --> DAO
-Serv --> Alm
+
+CSis --> SAut
+CSis --> SUsr
+CSis --> SBit
+CCom --> SCat
+CCom --> SFac
+CCom --> SPag
+CRep --> SRep
+
+SPag --> SFac : consulta saldo
+SFac --> SCat : proveedor/producto activo
+SRep --> Gen
+SAut --> Mail : enlace de restablecimiento
+Sched --> SNot
+SNot --> Mail
+SNot --> SFac : facturas por vencer
+SFac --> Alm
+SPag --> Alm
+
+SBit --> DAO
+SFac --> DAO
+SPag --> DAO
+note right of DAO
+  Todos los servicios acceden a la base
+  de datos a través de los DAO (RNF-05:
+  transacciones atómicas).
+end note
 DAO --> Con
 Con - JDBC
 JDBC --> DB
 Alm --> FS
-Init ..> Med : construye al iniciar
-Oyente ..> Med : registra cierre por inactividad
+Mail - ISMTP
+ISMTP --> SMTP
 @enduml
