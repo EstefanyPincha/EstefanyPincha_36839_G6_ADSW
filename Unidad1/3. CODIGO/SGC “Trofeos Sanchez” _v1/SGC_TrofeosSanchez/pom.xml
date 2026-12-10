@@ -30,6 +30,12 @@
             <artifactId>mssql-jdbc</artifactId>
             <version>12.8.1.jre11</version>
         </dependency>
+        <!-- Pool de conexiones: reutiliza conexiones abiertas en lugar de abrir una nueva por operación -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>6.3.0</version>
+        </dependency>
         <!-- bcrypt para el almacenamiento de contraseñas (RNF-02) -->
         <dependency>
             <groupId>org.mindrot</groupId>

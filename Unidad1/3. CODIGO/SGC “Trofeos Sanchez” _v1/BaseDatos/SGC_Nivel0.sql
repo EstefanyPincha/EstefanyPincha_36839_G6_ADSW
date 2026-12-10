@@ -1,4 +1,4 @@
-/* =====================================================================
+﻿/* =====================================================================
    SGC - Trofeos Sánchez  |  Script de base de datos - NIVEL 0
    Motor: Microsoft SQL Server (probado en SQL Server 2025)
    Alcance: historias finalizadas en Jira (Administrar Sistema y Gestionar Compras)

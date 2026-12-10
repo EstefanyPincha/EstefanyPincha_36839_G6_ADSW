@@ -47,9 +47,12 @@ public class InicializadorAplicacion implements ServletContextListener {
 
     private static final Logger LOG = Logger.getLogger(InicializadorAplicacion.class.getName());
 
+    private ConexionBD conexion;
+
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         ConexionBD conexion = new ConexionBD();
+        this.conexion = conexion;
         String carpeta = conexion.getPropiedad("archivos.carpeta",
                 Paths.get(System.getProperty("user.home"), "SGC_TrofeosSanchez", "archivos").toString());
         AlmacenArchivos almacen = new AlmacenArchivos(carpeta);
@@ -68,6 +71,14 @@ public class InicializadorAplicacion implements ServletContextListener {
         LOG.info("SGC: mediador inicializado. Archivos adjuntos en " + carpeta);
 
         crearCuentasIniciales(conexion, usuarioDAO);
+    }
+
+    @Override
+    public void contextDestroyed(ServletContextEvent sce) {
+        if (conexion != null) {
+            conexion.close(); // libera las conexiones del pool al detener o redesplegar
+            LOG.info("SGC: pool de conexiones cerrado.");
+        }
     }
 
     private static void crearCuentasIniciales(ConexionBD conexion, UsuarioDAO dao) {

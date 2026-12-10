@@ -1,9 +1,10 @@
 package ec.trofeossanchez.sgc.config;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
@@ -12,15 +13,15 @@ import java.util.Properties;
  * <p>
  * Es una clase normal (no Singleton): el {@code MediadorSGC} crea una
  * instancia al arrancar la aplicación y la entrega por constructor a cada
- * servicio y DAO (inyección de dependencias). Cada operación abre su propia
- * conexión porque {@link Connection} no es seguro entre hilos.
+ * servicio y DAO (inyección de dependencias). Cada operación pide su propia
+ * conexión porque {@link Connection} no es seguro entre hilos; las conexiones
+ * salen de un pool (HikariCP), así no se repite el saludo cifrado con
+ * SQL Server en cada consulta. Al cerrar la conexión vuelve al pool.
  */
-public class ConexionBD {
+public class ConexionBD implements AutoCloseable {
 
     private final Properties config = new Properties();
-    private final String url;
-    private final String usuario;
-    private final String clave;
+    private final HikariDataSource pool;
 
     public ConexionBD() {
         this("db.properties");
@@ -35,21 +36,33 @@ public class ConexionBD {
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo leer " + recurso, e);
         }
-        this.url = config.getProperty("db.url");
-        this.usuario = valorConEntorno("db.usuario", "SGC_DB_USUARIO");
-        this.clave = valorConEntorno("db.clave", "SGC_DB_CLAVE");
-        try {
-            Class.forName(config.getProperty("db.driver", "com.microsoft.sqlserver.jdbc.SQLServerDriver"));
-        } catch (ClassNotFoundException e) {
-            throw new IllegalStateException("Driver JDBC de SQL Server no disponible", e);
+        String usuario = valorConEntorno("db.usuario", "SGC_DB_USUARIO");
+        String clave = valorConEntorno("db.clave", "SGC_DB_CLAVE");
+
+        HikariConfig hc = new HikariConfig();
+        hc.setPoolName("SGC-Pool");
+        hc.setDriverClassName(config.getProperty("db.driver", "com.microsoft.sqlserver.jdbc.SQLServerDriver"));
+        hc.setJdbcUrl(config.getProperty("db.url"));
+        if (usuario != null && !usuario.isBlank()) { // sin usuario: autenticación integrada de Windows
+            hc.setUsername(usuario);
+            hc.setPassword(clave);
         }
+        hc.setMaximumPoolSize(Integer.parseInt(config.getProperty("db.pool.maximo", "10")));
+        hc.setMinimumIdle(Integer.parseInt(config.getProperty("db.pool.minimo", "2")));
+        hc.setConnectionTimeout(15_000);
+        // No falla el despliegue si SQL Server aún no está listo; el error aparece al primer uso
+        hc.setInitializationFailTimeout(-1);
+        this.pool = new HikariDataSource(hc);
     }
 
     public Connection getConexion() throws SQLException {
-        if (usuario == null || usuario.isBlank()) {
-            return DriverManager.getConnection(url);
-        }
-        return DriverManager.getConnection(url, usuario, clave);
+        return pool.getConnection();
+    }
+
+    /** Cierra el pool al detener o redesplegar la aplicación. */
+    @Override
+    public void close() {
+        pool.close();
     }
 
     /** Lee otras propiedades de configuración (p. ej. la carpeta de archivos adjuntos). */
