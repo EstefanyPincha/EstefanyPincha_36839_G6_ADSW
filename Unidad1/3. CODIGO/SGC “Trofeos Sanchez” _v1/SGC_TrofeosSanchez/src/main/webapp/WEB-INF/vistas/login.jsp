@@ -39,6 +39,8 @@
       <div class="fg"><label for="clave">Contraseña</label>
         <input id="clave" name="clave" type="password" required maxlength="20"></div>
 
+      <div style="text-align:right;margin-bottom:8px"><a class="act" style="margin:0" href="${ctx}/recuperar">¿Olvidó su contraseña?</a></div>
+
       <button type="submit" class="btn btn-gold btn-full" style="padding:12px;font-size:14px;margin-top:8px">
         <i data-lucide="log-in"></i> Ingresar</button>
       <div style="margin-top:16px;text-align:center"><span class="badge">RF-SIS-01 · RF-SIS-06</span></div>

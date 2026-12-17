@@ -13,6 +13,8 @@ public enum Modulo {
     PRODUCTOS("/app/productos", "Productos", "package", "GESTIONAR COMPRAS", true),
     CATEGORIAS("/app/categorias", "Categorías", "tag", "GESTIONAR COMPRAS", true),
     // ---- Administrar Sistema ----
+    /** Todo usuario autenticado (RF-SIS-04). Se abre desde el menú del usuario. */
+    PERFIL("/app/perfil", "Mi perfil", "user", "ADMINISTRAR SISTEMA", false),
     USUARIOS("/app/usuarios", "Usuarios", "users", "ADMINISTRAR SISTEMA", true),
     BITACORA("/app/bitacora", "Bitácora", "scroll-text", "ADMINISTRAR SISTEMA", true);
 

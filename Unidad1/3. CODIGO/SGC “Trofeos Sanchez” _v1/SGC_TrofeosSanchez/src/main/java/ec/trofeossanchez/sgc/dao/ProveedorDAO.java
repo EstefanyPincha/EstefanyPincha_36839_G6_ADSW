@@ -11,19 +11,37 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Acceso a datos de proveedores (RF-PROV-01: registro y listado). */
+/** Acceso a datos de proveedores (RF-PROV-01 a RF-PROV-05). */
 public class ProveedorDAO extends BaseDAO {
+
+    private static final String SELECT =
+            "SELECT v.id_proveedor, v.ruc, v.razon_social, v.direccion, v.ciudad, v.telefono, "
+            + " v.id_categoria, c.nombre AS categoria, v.activo, "
+            + " (SELECT COUNT(*) FROM Factura fa WHERE fa.id_proveedor = v.id_proveedor) AS num_facturas "
+            + "FROM Proveedor v JOIN Categoria c ON c.id_categoria = v.id_categoria";
 
     public ProveedorDAO(ConexionBD conexionBD) {
         super(conexionBD);
     }
 
+    /** Busca por id; null si no existe. */
+    public Proveedor buscarPorId(int id) throws SQLException {
+        try (Connection c = abrir()) {
+            return buscarPorId(c, id);
+        }
+    }
+
+    public Proveedor buscarPorId(Connection c, int id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(SELECT + " WHERE v.id_proveedor = ?")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
     public List<Proveedor> listar(FiltroConsulta f) throws SQLException {
-        StringBuilder sql = new StringBuilder(
-                "SELECT v.id_proveedor, v.ruc, v.razon_social, v.direccion, v.ciudad, v.telefono, "
-                + " v.id_categoria, c.nombre AS categoria, v.activo, "
-                + " (SELECT COUNT(*) FROM Factura fa WHERE fa.id_proveedor = v.id_proveedor) AS num_facturas "
-                + "FROM Proveedor v JOIN Categoria c ON c.id_categoria = v.id_categoria WHERE 1=1");
+        StringBuilder sql = new StringBuilder(SELECT).append(" WHERE 1=1");
         List<Object> params = new ArrayList<>();
         if (f.getTexto() != null && !f.getTexto().isBlank()) {
             sql.append(" AND v.razon_social LIKE ?");
@@ -43,37 +61,11 @@ public class ProveedorDAO extends BaseDAO {
             asignar(ps, params);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Proveedor p = new Proveedor();
-                    p.setId(rs.getInt("id_proveedor"));
-                    p.setRuc(rs.getString("ruc"));
-                    p.setRazonSocial(rs.getString("razon_social"));
-                    p.setDireccion(rs.getString("direccion"));
-                    p.setCiudad(rs.getString("ciudad"));
-                    p.setTelefono(rs.getString("telefono"));
-                    p.setIdCategoria(rs.getInt("id_categoria"));
-                    p.setCategoria(rs.getString("categoria"));
-                    p.setActivo(rs.getBoolean("activo"));
-                    p.setNumFacturas(rs.getInt("num_facturas"));
-                    lista.add(p);
+                    lista.add(mapear(rs));
                 }
             }
         }
         return lista;
-    }
-
-    /** Todos los proveedores, para los combos de filtro. */
-    public List<Proveedor> listarTodos() throws SQLException {
-        return listar(new FiltroConsulta());
-    }
-
-    public String nombrePorId(int id) throws SQLException {
-        try (Connection c = abrir();
-             PreparedStatement ps = c.prepareStatement("SELECT razon_social FROM Proveedor WHERE id_proveedor = ?")) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getString(1) : null;
-            }
-        }
     }
 
     /** RF-PROV-01 CA-03: el RUC no puede repetirse. */
@@ -118,5 +110,54 @@ public class ProveedorDAO extends BaseDAO {
                 return rs.next();
             }
         }
+    }
+
+    /** RF-PROV-02: el RUC no se incluye porque no es editable. */
+    public void actualizar(Connection c, Proveedor p) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "UPDATE Proveedor SET razon_social=?, direccion=?, ciudad=?, telefono=?, id_categoria=? WHERE id_proveedor=?")) {
+            ps.setString(1, p.getRazonSocial());
+            ps.setString(2, p.getDireccion());
+            ps.setString(3, p.getCiudad());
+            ps.setString(4, p.getTelefono());
+            ps.setInt(5, p.getIdCategoria());
+            ps.setInt(6, p.getId());
+            ps.executeUpdate();
+        }
+    }
+
+    /** Baja lógica (RF-PROV-05): conserva el registro y su historial. */
+    public void inactivar(Connection c, int id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE Proveedor SET activo = 0 WHERE id_proveedor = ?")) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Cuántos pertenecen a la categoría (RF-CAT-05 solo activos, RF-CAT-06 todos). */
+    public int contarPorCategoria(Connection c, int idCategoria, boolean soloActivos) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM Proveedor WHERE id_categoria = ?"
+                + (soloActivos ? " AND activo = 1" : ""))) {
+            ps.setInt(1, idCategoria);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    private static Proveedor mapear(ResultSet rs) throws SQLException {
+        Proveedor p = new Proveedor();
+        p.setId(rs.getInt("id_proveedor"));
+        p.setRuc(rs.getString("ruc"));
+        p.setRazonSocial(rs.getString("razon_social"));
+        p.setDireccion(rs.getString("direccion"));
+        p.setCiudad(rs.getString("ciudad"));
+        p.setTelefono(rs.getString("telefono"));
+        p.setIdCategoria(rs.getInt("id_categoria"));
+        p.setCategoria(rs.getString("categoria"));
+        p.setActivo(rs.getBoolean("activo"));
+        p.setNumFacturas(rs.getInt("num_facturas"));
+        return p;
     }
 }

@@ -21,6 +21,9 @@ public final class Validador {
     private static final Pattern COD_PRODUCTO = Pattern.compile("^[A-Z]{3}-\\d{5}$");
     private static final Pattern TRECE_DIGITOS = Pattern.compile("^\\d{13}$");
 
+    public static final String MSG_CLAVE =
+            "La contraseña debe tener de 8 a 20 caracteres, con al menos una mayúscula, una minúscula y un número.";
+
     private Validador() {
     }
 

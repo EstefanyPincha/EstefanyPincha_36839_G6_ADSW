@@ -1,49 +1,50 @@
 package ec.trofeossanchez.sgc.iterador;
 
-import ec.trofeossanchez.sgc.modelo.Factura;
 import java.util.NoSuchElementException;
 import java.util.function.Predicate;
 
 /**
- * PATRÓN ITERATOR — Iterador concreto que solo entrega las facturas que
- * cumplen una condición (por estado, con saldo, vencidas). Envuelve a otro
- * iterador y se adelanta hasta la siguiente factura válida.
+ * PATRÓN ITERATOR — Iterador concreto que solo entrega los elementos que
+ * cumplen una condición (facturas con saldo, categorías activas...). Envuelve
+ * a otro iterador y se adelanta hasta el siguiente elemento válido.
+ *
+ * @param <T> tipo de elemento que se recorre
  */
-public class IteradorFiltrado implements IteradorFacturas {
+public class IteradorFiltrado<T> implements Iterador<T> {
 
-    private final IteradorFacturas base;
-    private final Predicate<Factura> condicion;
-    private Factura proxima;
+    private final Iterador<T> base;
+    private final Predicate<T> condicion;
+    private T proximo;
 
-    public IteradorFiltrado(IteradorFacturas base, Predicate<Factura> condicion) {
+    public IteradorFiltrado(Iterador<T> base, Predicate<T> condicion) {
         this.base = base;
         this.condicion = condicion;
     }
 
     @Override
     public boolean tieneSiguiente() {
-        while (proxima == null && base.tieneSiguiente()) {
-            Factura f = base.siguiente();
-            if (condicion.test(f)) {
-                proxima = f;
+        while (proximo == null && base.tieneSiguiente()) {
+            T elemento = base.siguiente();
+            if (condicion.test(elemento)) {
+                proximo = elemento;
             }
         }
-        return proxima != null;
+        return proximo != null;
     }
 
     @Override
-    public Factura siguiente() {
+    public T siguiente() {
         if (!tieneSiguiente()) {
-            throw new NoSuchElementException("No hay más facturas que cumplan la condición");
+            throw new NoSuchElementException("No hay más elementos que cumplan la condición");
         }
-        Factura f = proxima;
-        proxima = null;
-        return f;
+        T elemento = proximo;
+        proximo = null;
+        return elemento;
     }
 
     @Override
     public void reiniciar() {
         base.reiniciar();
-        proxima = null;
+        proximo = null;
     }
 }

@@ -89,6 +89,18 @@ public class FacturaServicio extends ServicioBase {
         return facturaDAO.saldoConBloqueo(c, idFactura);
     }
 
+    /** Usado por el mediador al inactivar un proveedor (RF-PROV-05): recorre sus facturas con saldo. */
+    public boolean tieneSaldoPendiente(Connection c, int idProveedor) throws SQLException {
+        FiltroConsulta delProveedor = new FiltroConsulta();
+        delProveedor.setIdProveedor(idProveedor);
+        return new ColeccionFacturas(facturaDAO.listar(c, delProveedor)).crearIteradorConSaldo().tieneSiguiente();
+    }
+
+    /** Usado por el mediador al inactivar un producto (RF-PROD-05). */
+    public boolean referenciaProducto(Connection c, int idProducto) throws SQLException {
+        return facturaDAO.existeProducto(c, idProducto);
+    }
+
     // ------------------------------------------------------------ Registro
 
     public int registrar(Factura f, ArchivoAdjunto pdf, Usuario actor) throws ValidacionException, SQLException {

@@ -6,6 +6,7 @@ import ec.trofeossanchez.sgc.dao.FacturaDAO;
 import ec.trofeossanchez.sgc.dao.PagoDAO;
 import ec.trofeossanchez.sgc.dao.ProductoDAO;
 import ec.trofeossanchez.sgc.dao.ProveedorDAO;
+import ec.trofeossanchez.sgc.dao.TokenRestablecimientoDAO;
 import ec.trofeossanchez.sgc.dao.UsuarioDAO;
 import ec.trofeossanchez.sgc.mediador.MediadorSGC;
 import ec.trofeossanchez.sgc.mediador.MediadorSGCConcreto;
@@ -14,10 +15,12 @@ import ec.trofeossanchez.sgc.modelo.Usuario;
 import ec.trofeossanchez.sgc.servicio.AutenticacionServicio;
 import ec.trofeossanchez.sgc.servicio.BitacoraServicio;
 import ec.trofeossanchez.sgc.servicio.CategoriaServicio;
+import ec.trofeossanchez.sgc.servicio.CorreoServicio;
 import ec.trofeossanchez.sgc.servicio.FacturaServicio;
 import ec.trofeossanchez.sgc.servicio.PagoServicio;
 import ec.trofeossanchez.sgc.servicio.ProductoServicio;
 import ec.trofeossanchez.sgc.servicio.ProveedorServicio;
+import ec.trofeossanchez.sgc.servicio.RestablecimientoServicio;
 import ec.trofeossanchez.sgc.servicio.UsuarioServicio;
 import ec.trofeossanchez.sgc.util.AlmacenArchivos;
 import jakarta.servlet.ServletContextEvent;
@@ -48,6 +51,7 @@ public class InicializadorAplicacion implements ServletContextListener {
     private static final Logger LOG = Logger.getLogger(InicializadorAplicacion.class.getName());
 
     private ConexionBD conexion;
+    private CorreoServicio correo;
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
@@ -61,6 +65,10 @@ public class InicializadorAplicacion implements ServletContextListener {
         MediadorSGCConcreto mediador = new MediadorSGCConcreto();
         mediador.registrar(new BitacoraServicio(mediador, conexion, new BitacoraDAO(conexion)));
         mediador.registrar(new AutenticacionServicio(mediador, conexion, usuarioDAO));
+        this.correo = new CorreoServicio(mediador, conexion, Paths.get(carpeta, "correos-prueba"));
+        mediador.registrar(correo);
+        mediador.registrar(new RestablecimientoServicio(mediador, conexion, usuarioDAO,
+                new TokenRestablecimientoDAO(conexion)));
         mediador.registrar(new UsuarioServicio(mediador, conexion, usuarioDAO));
         mediador.registrar(new CategoriaServicio(mediador, conexion, new CategoriaDAO(conexion)));
         mediador.registrar(new ProveedorServicio(mediador, conexion, new ProveedorDAO(conexion)));
@@ -75,6 +83,9 @@ public class InicializadorAplicacion implements ServletContextListener {
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
+        if (correo != null) {
+            correo.close();
+        }
         if (conexion != null) {
             conexion.close(); // libera las conexiones del pool al detener o redesplegar
             LOG.info("SGC: pool de conexiones cerrado.");

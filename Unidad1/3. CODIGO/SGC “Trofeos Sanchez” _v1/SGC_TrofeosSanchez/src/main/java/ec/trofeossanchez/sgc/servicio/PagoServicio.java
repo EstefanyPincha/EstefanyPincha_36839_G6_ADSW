@@ -3,7 +3,7 @@ package ec.trofeossanchez.sgc.servicio;
 import ec.trofeossanchez.sgc.config.ConexionBD;
 import ec.trofeossanchez.sgc.dao.PagoDAO;
 import ec.trofeossanchez.sgc.iterador.ColeccionFacturas;
-import ec.trofeossanchez.sgc.iterador.IteradorFacturas;
+import ec.trofeossanchez.sgc.iterador.Iterador;
 import ec.trofeossanchez.sgc.iterador.IteradorFiltrado;
 import ec.trofeossanchez.sgc.mediador.Evento;
 import ec.trofeossanchez.sgc.mediador.MediadorSGC;
@@ -63,7 +63,7 @@ public class PagoServicio extends ServicioBase {
         FiltroConsulta delProveedor = new FiltroConsulta();
         delProveedor.setIdProveedor(filtro.getIdProveedor());
         ColeccionFacturas facturas = mediador.consultarFacturas(delProveedor);
-        IteradorFacturas it = new IteradorFiltrado(facturas.crearIterador(), f -> idsFacturas.contains(f.getId()));
+        Iterador<Factura> it = new IteradorFiltrado<>(facturas.crearIterador(), f -> idsFacturas.contains(f.getId()));
         while (it.tieneSiguiente()) {
             r.sumarFactura(it.siguiente());
         }

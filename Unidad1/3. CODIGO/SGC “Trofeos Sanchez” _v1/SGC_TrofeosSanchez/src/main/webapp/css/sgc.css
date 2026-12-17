@@ -312,3 +312,8 @@ html[data-theme="dark"] .alert-error{color:#f87171}html[data-theme="dark"] .aler
 .nivel-tag{font-size:10px;color:#64748B;padding:0 20px 10px;letter-spacing:.5px}
 .export-group{display:flex;gap:8px}
 tbody td{white-space:nowrap}
+/* Lucide reemplaza <i> por <svg>: mismos tamaños que los definidos para <i> */
+.act svg{width:13px;height:13px;flex-shrink:0}
+.fg .hint svg{width:12px;height:12px;flex-shrink:0}
+td .act:last-child,td form:last-child .act{margin-right:0}
+.card-h + .bar-r{margin-top:14px}

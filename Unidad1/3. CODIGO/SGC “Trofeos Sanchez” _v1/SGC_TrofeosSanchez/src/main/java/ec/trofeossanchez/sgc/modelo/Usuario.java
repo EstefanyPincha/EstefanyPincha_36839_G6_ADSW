@@ -36,6 +36,11 @@ public class Usuario implements Serializable {
         return ini.toUpperCase();
     }
 
+    /** Cuenta activa y sin fecha de finalización cumplida (RF-SIS-05). */
+    public boolean puedeIngresar(LocalDate hoy) {
+        return activo && (fechaFinalizacion == null || fechaFinalizacion.isAfter(hoy));
+    }
+
     public String getFechaCreacionTexto() {
         return fechaCreacion == null ? "—" : Formato.fecha(fechaCreacion.toLocalDate());
     }

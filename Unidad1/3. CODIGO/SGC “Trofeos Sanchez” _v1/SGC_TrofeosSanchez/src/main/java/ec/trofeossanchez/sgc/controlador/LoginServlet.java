@@ -30,6 +30,8 @@ public class LoginServlet extends BaseServlet {
         }
         if (req.getParameter("expirada") != null) {
             req.setAttribute("info", "Su sesión se cerró por inactividad (30 minutos). Ingrese nuevamente.");
+        } else if (req.getParameter("restablecida") != null) {
+            req.setAttribute("info", "Contraseña restablecida. Le enviamos un correo de confirmación; ingrese con la nueva contraseña.");
         } else if (req.getParameter("salida") != null) {
             req.setAttribute("info", "Sesión cerrada correctamente.");
         }

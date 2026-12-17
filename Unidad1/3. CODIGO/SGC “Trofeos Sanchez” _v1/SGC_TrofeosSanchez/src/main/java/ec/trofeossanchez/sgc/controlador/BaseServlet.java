@@ -63,6 +63,22 @@ public abstract class BaseServlet extends HttpServlet {
         return f;
     }
 
+    /** Acción del formulario; por defecto "registrar". */
+    protected static String accion(HttpServletRequest req) {
+        String a = req.getParameter("accion");
+        return a == null || a.isBlank() ? "registrar" : a;
+    }
+
+    /** Registrar y modificar vuelven a mostrar el formulario si hay un error; las demás acciones redirigen. */
+    protected static boolean esFormulario(String accion) {
+        return "registrar".equals(accion) || "modificar".equals(accion);
+    }
+
+    protected static int id(HttpServletRequest req) {
+        Integer id = entero(req.getParameter("id"));
+        return id == null ? 0 : id;
+    }
+
     protected static Integer entero(String s) {
         if (s == null || s.isBlank()) {
             return null;

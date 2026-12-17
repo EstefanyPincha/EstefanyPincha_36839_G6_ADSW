@@ -1,110 +1,44 @@
 package ec.trofeossanchez.sgc.iterador;
 
 import ec.trofeossanchez.sgc.modelo.Factura;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 /**
- * PATRÓN ITERATOR — Agregado concreto.
+ * PATRÓN ITERATOR — Agregado concreto de facturas.
  * <p>
- * Guarda las facturas consultadas y entrega iteradores para recorrerlas.
- * La lista interna nunca sale de esta clase: el panel de facturas
- * (RF-FAC-04), el filtro por estado (RF-FAC-03), el panel de pagos
- * (RF-PAG-03) y el combo de facturas por pagar (RF-PAG-01) las recorren
- * únicamente con iteradores.
- * <p>
- * También implementa {@link Iterable} adaptando el iterador propio; la vista
- * JSP la recorre con {@code <c:forEach items="${coleccion.recorrido}">}.
+ * La recorren con iteradores el panel de facturas (RF-FAC-04), el filtro por
+ * estado (RF-FAC-03), el panel de pagos (RF-PAG-03), el combo de facturas por
+ * pagar (RF-PAG-01) y la validación de saldo al inactivar un proveedor
+ * (RF-PROV-05).
  */
-public class ColeccionFacturas implements AgregadoFacturas, Iterable<Factura> {
-
-    private final List<Factura> facturas;
+public class ColeccionFacturas extends Coleccion<Factura> {
 
     public ColeccionFacturas(List<Factura> facturas) {
-        this.facturas = new ArrayList<>(facturas);
+        super(facturas);
     }
 
     /** Crea una colección nueva con lo que devuelve un iterador (p. ej. uno filtrado). */
-    public static ColeccionFacturas desde(IteradorFacturas it) {
-        List<Factura> lista = new ArrayList<>();
-        while (it.tieneSiguiente()) {
-            lista.add(it.siguiente());
-        }
-        return new ColeccionFacturas(lista);
+    public static ColeccionFacturas desde(Iterador<Factura> it) {
+        return new ColeccionFacturas(reunir(it, Integer.MAX_VALUE));
     }
 
     /** Las primeras {@code n} facturas de la colección (p. ej. últimas registradas). */
     public ColeccionFacturas primeras(int n) {
-        List<Factura> lista = new ArrayList<>();
-        IteradorFacturas it = crearIterador();
-        while (it.tieneSiguiente() && lista.size() < n) {
-            lista.add(it.siguiente());
-        }
-        return new ColeccionFacturas(lista);
+        return new ColeccionFacturas(reunir(crearIterador(), n));
     }
 
-    Factura obtener(int indice) {
-        return facturas.get(indice);
+    /** Recorre solo las facturas con el estado indicado (Pendiente, Parcial o Pagada). */
+    public Iterador<Factura> crearIteradorPorEstado(String estado) {
+        return crearIteradorFiltrado(f -> estado.equalsIgnoreCase(f.getEstado()));
     }
 
-    @Override
-    public int tamanio() {
-        return facturas.size();
+    /** Recorre solo las facturas con saldo pendiente. */
+    public Iterador<Factura> crearIteradorConSaldo() {
+        return crearIteradorFiltrado(f -> f.getSaldo() != null && f.getSaldo().signum() > 0);
     }
 
-    /** Para la vista: {@code ${facturas.size()}} y {@code ${facturas.vacia}}. */
-    public int size() {
-        return facturas.size();
-    }
-
-    public boolean isVacia() {
-        return facturas.isEmpty();
-    }
-
-    /** Iterador nuevo para {@code <c:forEach>} (JSTL recorre objetos {@link Iterator}). */
-    public Iterator<Factura> getRecorrido() {
-        return iterator();
-    }
-
-    @Override
-    public IteradorFacturas crearIterador() {
-        return new IteradorSecuencial(this);
-    }
-
-    @Override
-    public IteradorFacturas crearIteradorPorEstado(String estado) {
-        return new IteradorFiltrado(crearIterador(), f -> estado.equalsIgnoreCase(f.getEstado()));
-    }
-
-    @Override
-    public IteradorFacturas crearIteradorConSaldo() {
-        return new IteradorFiltrado(crearIterador(), f -> f.getSaldo() != null && f.getSaldo().signum() > 0);
-    }
-
-    @Override
-    public IteradorFacturas crearIteradorVencidas() {
-        return new IteradorFiltrado(crearIterador(), Factura::isVencida);
-    }
-
-    /** Adaptador hacia {@link java.util.Iterator} usando el iterador propio. */
-    @Override
-    public Iterator<Factura> iterator() {
-        IteradorFacturas it = crearIterador();
-        return new Iterator<>() {
-            @Override
-            public boolean hasNext() {
-                return it.tieneSiguiente();
-            }
-
-            @Override
-            public Factura next() {
-                if (!it.tieneSiguiente()) {
-                    throw new NoSuchElementException();
-                }
-                return it.siguiente();
-            }
-        };
+    /** Recorre solo las facturas vencidas con saldo pendiente. */
+    public Iterador<Factura> crearIteradorVencidas() {
+        return crearIteradorFiltrado(Factura::isVencida);
     }
 }

@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 /**
  * Métricas del panel de control de facturas (RF-FAC-04): número de facturas,
  * suma del monto total y suma de saldos pendientes. Se calculan recorriendo
- * la colección con un {@link IteradorFacturas}.
+ * la colección con un {@link Iterador}.
  */
 public class ResumenFacturas {
 
@@ -21,7 +21,7 @@ public class ResumenFacturas {
     private BigDecimal sumaSaldo = BigDecimal.ZERO;
     private BigDecimal saldoVencido = BigDecimal.ZERO;
 
-    public static ResumenFacturas calcular(IteradorFacturas it) {
+    public static ResumenFacturas calcular(Iterador<Factura> it) {
         ResumenFacturas r = new ResumenFacturas();
         it.reiniciar();
         while (it.tieneSiguiente()) {

@@ -30,6 +30,7 @@ public class AutenticacionServicio extends ServicioBase {
 
     public Usuario autenticar(String login, String clave) throws ValidacionException, SQLException {
         if (Validador.vacio(login) || Validador.vacio(clave)) {
+            notificar(Evento.INICIO_FALLIDO, desconocido(login), "Usuario o contraseña sin ingresar"); // RNF-08
             throw new ValidacionException("Ingrese su usuario y contraseña.");
         }
         String loginLimpio = login.trim();
@@ -71,9 +72,14 @@ public class AutenticacionServicio extends ServicioBase {
         if (ctx.getUsuario() != null) {
             return ctx.getUsuario();
         }
-        Usuario desconocido = new Usuario(); // id 0: la bitácora guarda solo el login ingresado
-        String login = ctx.getLoginIngresado();
-        desconocido.setUsuario(login.length() > 30 ? login.substring(0, 30) : login);
-        return desconocido;
+        return desconocido(ctx.getLoginIngresado());
+    }
+
+    /** Actor sin cuenta (id 0): la bitácora guarda solo el usuario ingresado. */
+    private static Usuario desconocido(String login) {
+        String limpio = login == null ? "" : login.trim();
+        Usuario u = new Usuario();
+        u.setUsuario(limpio.isEmpty() ? null : limpio.length() > 30 ? limpio.substring(0, 30) : limpio);
+        return u;
     }
 }

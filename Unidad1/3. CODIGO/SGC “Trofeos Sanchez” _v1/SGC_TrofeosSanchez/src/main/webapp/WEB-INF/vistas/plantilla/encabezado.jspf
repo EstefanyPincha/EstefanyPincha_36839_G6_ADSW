@@ -65,6 +65,7 @@
           <div><div class="name"><c:out value="${u.nombre}"/></div><div class="role"><c:out value="${u.rol.modo}"/></div></div>
           <div class="avatar"><c:out value="${u.iniciales}"/></div>
           <div class="dropdown hidden" id="user-dd">
+            <a class="dropdown-item" href="${ctx}/app/perfil"><i data-lucide="user"></i> Mi perfil</a>
             <form method="post" action="${ctx}/logout">
               <button type="submit" class="dropdown-item danger"><i data-lucide="log-out"></i> Cerrar sesión</button>
             </form>

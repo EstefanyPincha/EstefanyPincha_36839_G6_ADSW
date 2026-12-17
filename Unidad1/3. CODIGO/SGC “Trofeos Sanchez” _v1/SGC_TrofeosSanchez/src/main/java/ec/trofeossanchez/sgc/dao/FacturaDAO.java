@@ -34,6 +34,12 @@ public class FacturaDAO extends BaseDAO {
 
     /** Facturas por rango de fechas y proveedor, ordenadas por fecha descendente. */
     public List<Factura> listar(FiltroConsulta f) throws SQLException {
+        try (Connection c = abrir()) {
+            return listar(c, f);
+        }
+    }
+
+    public List<Factura> listar(Connection c, FiltroConsulta f) throws SQLException {
         StringBuilder sql = new StringBuilder(SELECT).append(" WHERE 1=1");
         List<Object> params = new ArrayList<>();
         if (f.getDesde() != null) {
@@ -50,7 +56,7 @@ public class FacturaDAO extends BaseDAO {
         }
         sql.append(" ORDER BY fecha_emision DESC, id_factura DESC");
         List<Factura> lista = new ArrayList<>();
-        try (Connection c = abrir(); PreparedStatement ps = c.prepareStatement(sql.toString())) {
+        try (PreparedStatement ps = c.prepareStatement(sql.toString())) {
             asignar(ps, params);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -114,6 +120,16 @@ public class FacturaDAO extends BaseDAO {
             ps.setString(1, numero);
             ps.setInt(2, idProveedor);
             ps.setInt(3, excluirId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /** RF-PROD-05: ¿algún detalle de factura usa el producto? */
+    public boolean existeProducto(Connection c, int idProducto) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT TOP 1 1 FROM DetalleFactura WHERE id_producto = ?")) {
+            ps.setInt(1, idProducto);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }

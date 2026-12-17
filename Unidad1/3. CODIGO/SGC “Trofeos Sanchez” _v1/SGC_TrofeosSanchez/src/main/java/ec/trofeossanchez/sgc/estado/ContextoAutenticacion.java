@@ -6,7 +6,6 @@ import ec.trofeossanchez.sgc.modelo.Usuario;
 import ec.trofeossanchez.sgc.servicio.ValidacionException;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,8 +54,7 @@ public class ContextoAutenticacion {
         if (u == null) {
             return new EstadoSinCuenta();
         }
-        LocalDate fin = u.getFechaFinalizacion();
-        if (!u.isActivo() || (fin != null && !fin.isAfter(ahora.toLocalDate()))) {
+        if (!u.puedeIngresar(ahora.toLocalDate())) {
             return new EstadoInactiva();
         }
         if (u.getBloqueadoHasta() != null) {

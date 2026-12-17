@@ -1,7 +1,7 @@
 ﻿/* =====================================================================
    SGC - Trofeos Sánchez  |  Script de base de datos - NIVEL 0
    Motor: Microsoft SQL Server (probado en SQL Server 2025)
-   Alcance: historias finalizadas en Jira (Administrar Sistema y Gestionar Compras)
+   Alcance: historias de Jira de los Sprints 1 a 7 (Administrar Sistema y Gestionar Compras)
    ---------------------------------------------------------------------
    * Las contraseñas NO se insertan aquí (RNF-02). Los usuarios iniciales
      los crea la aplicación al arrancar, con hash bcrypt (costo 10).
@@ -48,6 +48,17 @@ CREATE TABLE dbo.Usuario (
     CONSTRAINT UQ_Usuario_usuario UNIQUE (usuario),
     CONSTRAINT UQ_Usuario_correo  UNIQUE (correo),
     CONSTRAINT CK_Usuario_telefono CHECK (telefono IS NULL OR telefono LIKE '0[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]')
+);
+
+-- Enlaces para restablecer la contraseña (RF-SIS-03 / RNF-02)
+CREATE TABLE dbo.TokenRestablecimiento (
+    id_token         INT IDENTITY(1,1) PRIMARY KEY,
+    id_usuario       INT          NOT NULL REFERENCES dbo.Usuario(id_usuario),
+    token            CHAR(64)     NOT NULL,              -- SHA-256 del token enviado por correo
+    fecha_creacion   DATETIME2(0) NOT NULL DEFAULT SYSDATETIME(),
+    fecha_expiracion DATETIME2(0) NOT NULL,              -- creación + 30 minutos
+    usado            BIT          NOT NULL DEFAULT 0,    -- un solo uso
+    CONSTRAINT UQ_TokenRestablecimiento_token UNIQUE (token)
 );
 
 -- Bitácora de auditoría (RNF-07 / RNF-08)

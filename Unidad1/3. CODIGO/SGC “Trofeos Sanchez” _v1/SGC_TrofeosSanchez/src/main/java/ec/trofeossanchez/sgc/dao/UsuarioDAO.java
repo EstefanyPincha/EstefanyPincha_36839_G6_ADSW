@@ -39,9 +39,23 @@ public class UsuarioDAO extends BaseDAO {
         }
     }
 
+    public Usuario buscarPorCorreo(Connection c, String correo) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT " + COLUMNAS + " FROM Usuario WHERE correo = ?")) {
+            ps.setString(1, correo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
     public Usuario buscarPorId(int id) throws SQLException {
-        try (Connection c = abrir();
-             PreparedStatement ps = c.prepareStatement("SELECT " + COLUMNAS + " FROM Usuario WHERE id_usuario = ?")) {
+        try (Connection c = abrir()) {
+            return buscarPorId(c, id);
+        }
+    }
+
+    public Usuario buscarPorId(Connection c, int id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT " + COLUMNAS + " FROM Usuario WHERE id_usuario = ?")) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? mapear(rs) : null;
@@ -130,6 +144,15 @@ public class UsuarioDAO extends BaseDAO {
             ps.setString(2, correo);
             setTelefono(ps, 3, telefono);
             ps.setInt(4, id);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Guarda el hash bcrypt de la nueva contraseña (RF-SIS-03). */
+    public void cambiarClave(Connection c, int id, String passwordHash) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE Usuario SET password_hash=? WHERE id_usuario=?")) {
+            ps.setString(1, passwordHash);
+            ps.setInt(2, id);
             ps.executeUpdate();
         }
     }

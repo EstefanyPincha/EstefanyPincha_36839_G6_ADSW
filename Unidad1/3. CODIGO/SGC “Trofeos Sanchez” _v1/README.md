@@ -1,4 +1,4 @@
-# SGC · Trofeos Sánchez — Implementación según Jira (09/12/2026)
+# SGC · Trofeos Sánchez — Implementación según Jira (16/12/2026)
 
 Aplicación web **Java (Jakarta EE 11) con arquitectura MVC** y base de datos **SQL Server**,
 construida a partir de las carpetas *Casos de Uso*, *SRS* e *Interfaces*.
@@ -6,13 +6,16 @@ construida a partir de las carpetas *Casos de Uso*, *SRS* e *Interfaces*.
 ```
 Codigo/
 ├── BaseDatos/SGC_Nivel0.sql          ← script de BD (tablas, vista, datos de prueba)
+├── BaseDatos/SGC_Actualizacion_Sprint5.sql ← agrega la tabla nueva a una BD ya creada, sin borrar datos
 └── SGC_TrofeosSanchez/               ← proyecto Maven (abrir en NetBeans)
     ├── pom.xml
     └── src/main/
         ├── java/ec/trofeossanchez/sgc/
         │   ├── mediador/     MEDIATOR: MediadorSGC, MediadorSGCConcreto, Colega, Evento
         │   ├── estado/       STATE (login): ContextoAutenticacion, EstadoActiva, EstadoBloqueada, EstadoInactiva, EstadoSinCuenta
-        │   ├── iterador/     ITERATOR (facturas): ColeccionFacturas, IteradorSecuencial, IteradorFiltrado, ResumenFacturas
+        │   │                 STATE (enlace): ContextoRestablecimiento, EnlaceVigente, EnlaceUsado, EnlaceExpirado, EnlaceInexistente
+        │   ├── iterador/     ITERATOR: Iterador<T>, Agregado<T>, Coleccion<T>, IteradorSecuencial, IteradorFiltrado;
+        │   │                 Coleccion* y Resumen* de Facturas, Categorias, Proveedores y Productos
         │   ├── config/       ConexionBD, InicializadorAplicacion (arma el mediador), OyenteSesion
         │   ├── modelo/       Rol, Modulo, Usuario, Factura, DetalleFactura, Pago, Proveedor, Producto, Categoria...
         │   ├── dao/          Acceso a datos (JDBC + PreparedStatement)
@@ -23,26 +26,22 @@ Codigo/
         └── webapp/  css, js, WEB-INF/web.xml, WEB-INF/vistas/*.jsp
 ```
 
-## 1. Alcance: lo finalizado en Jira al 09/12/2026
+## 1. Alcance: Jira al 16/12/2026
 
-El alcance sigue el backlog del proyecto en Jira (tablero SCRUM). Se implementan las
-**19 historias ya implementadas** (en Jira figuran *En curso*); las que siguen *Por hacer* y RF-PROV-02 quedan fuera.
+Se implementan **34 de las 43 historias** del tablero SCRUM: las de los Sprints 1 a 7, menos RF-PAG-04.
 
 | Bloque | Implementado | Historias (Jira) |
 |---|---|---|
-| **Administrar Sistema** | Iniciar sesión con bcrypt (bloqueo de 15 min al 5.º intento) · Cerrar sesión (explícito y por 30 min de inactividad) · Gestionar Usuarios (registrar, modificar, inactivar, inactivación automática por fecha de finalización) · Validar rol (menú y servidor) · Bitácora | RF-SIS-01, 02, 05, 06 · RNF-01, 02, 05, 07 |
-| **Facturas** | Registrar con ítems de detalle, total automático y PDF opcional · Modificar (bloquea total y proveedor si hay pagos) · Filtros combinados · Panel (n.º de facturas, total y saldos) que se actualiza sin recargar | RF-FAC-01, 02, 03, 04 |
-| **Pagos** | Registrar (monto ≤ saldo, fecha no futura, campos según forma de pago, evidencia opcional) · Filtros · Panel (total pagado, pendiente, vencidos) | RF-PAG-01, 02, 03 |
-| **Proveedores** | Registrar con validación de RUC del SRI, RUC único, teléfono 0XXXXXXXXX y ciudad de lista · listado | RF-PROV-01 |
-| **Productos** | Registrar con código AAA-NNNNN único y precio > 0 con 2 decimales · listado | RF-PROD-01 |
-| **Categorías** | Registrar con código automático (CAT-NNN) y nombre único de 3 a 30 caracteres · Filtros por nombre y estado | RF-CAT-01, 03 |
+| **Administrar Sistema** | Iniciar sesión con bcrypt (bloqueo de 15 min al 5.º intento) · Cerrar sesión (explícito y por 30 min de inactividad) · Restablecer contraseña con enlace de 30 min y un solo uso · Mi perfil · Gestionar usuarios · Validar rol · Bitácora, con todo intento fallido | RF-SIS-01 a 06 · RNF-01, 02, 05, 07, 08 |
+| **Categorías** | Registrar, modificar, filtrar, panel, inactivar y eliminar | RF-CAT-01 a 06 |
+| **Proveedores** | Registrar (RUC del SRI), modificar (RUC bloqueado), filtrar, panel, inactivar (sin saldo pendiente) | RF-PROV-01 a 05 |
+| **Productos** | Registrar, modificar (código bloqueado), filtrar, panel por categoría, inactivar (sin facturas) | RF-PROD-01 a 05 |
+| **Facturas** | Registrar con detalle y PDF opcional, modificar, filtrar, panel | RF-FAC-01 a 04 |
+| **Pagos** | Registrar, filtrar, panel | RF-PAG-01 a 03 |
 
-**Fuera de alcance (no finalizado en Jira):** restablecer contraseña (RF-SIS-03), perfil
-(RF-SIS-04), protección de sesiones (RNF-08), modificar/filtrar/panel/inactivar proveedores
-(RF-PROV-02 a 05; PROV-02 está *En revisión*), productos (RF-PROD-02 a 05), categorías
-(RF-CAT-02, 04, 05, 06), notificación de vencimientos (RF-PAG-04), reportes y exportación
-(RF-REP-02 a 06) y RNF-03, 04, 06. Por eso se retiraron el módulo *Mi perfil*, la exportación
-PDF/Excel y las alertas de vencimiento de la versión anterior.
+**Pendiente según el calendario:** notificación de vencimientos (RF-PAG-04, vence el 20/12/2026), reportes
+(RF-REP-02 a 06, Sprints 8 y 9) y RNF-03, 04, 06 (Sprint 10). En Productos, el botón *Exportar* ya aparece
+solo para el Gerente General, deshabilitado hasta el Sprint 9.
 
 ## 2. Patrones de diseño aplicados
 
@@ -65,18 +64,20 @@ una cadena de `if`, cada estado es una clase que resuelve el intento y decide la
  Inactiva / SinCuenta ─────────────► siempre rechaza
 ```
 
-### Patrón 2 — Iterator (facturas, `iterador/`)
-Las facturas consultadas se guardan en `ColeccionFacturas` (agregado) y **solo se recorren
-con iteradores**; la lista interna nunca sale de la clase.
+**State en el enlace de restablecimiento (RF-SIS-03):** `ContextoRestablecimiento` delega en el estado del enlace.
+Solo `EnlaceVigente` permite cambiar la contraseña; al hacerlo pasa a `EnlaceUsado`. `EnlaceExpirado`
+(30 min), `EnlaceUsado` y `EnlaceInexistente` siempre rechazan, cada uno con su mensaje.
 
-* `IteradorFacturas`: interfaz (`tieneSiguiente`, `siguiente`, `reiniciar`).
-* `IteradorSecuencial`: recorre todas las facturas.
-* `IteradorFiltrado`: entrega solo las que cumplen una condición. La colección lo usa para
-  `crearIteradorPorEstado` (filtro de estado de RF-FAC-03), `crearIteradorConSaldo`
-  (facturas por pagar en RF-PAG-01) y `crearIteradorVencidas`.
-* `ResumenFacturas.calcular(iterador)`: métricas del panel RF-FAC-04 (y del panel principal).
-* La vista recorre la colección con `<c:forEach items="${facturas.recorrido}">`, un
-  adaptador a `java.util.Iterator` sobre el iterador propio.
+### Patrón 2 — Iterator (listados y paneles, `iterador/`)
+Los registros consultados se guardan en una `Coleccion<T>` (agregado) y **solo se recorren con iteradores**.
+
+* `Iterador<T>`: interfaz (`tieneSiguiente`, `siguiente`, `reiniciar`).
+* `IteradorSecuencial<T>` recorre todo; `IteradorFiltrado<T>` entrega solo lo que cumple una condición.
+* `ColeccionFacturas`: `crearIteradorPorEstado`, `crearIteradorConSaldo`, `crearIteradorVencidas`.
+* `ColeccionCategorias` y `ColeccionProveedores`: iteradores de activos y de inactivos. `ColeccionProductos`: secuencial.
+* `ResumenFacturas`, `ResumenCategorias`, `ResumenProveedores` y `ResumenProductos` calculan los paneles
+  (RF-FAC-04, RF-CAT-04, RF-PROV-04, RF-PROD-04) recorriendo esos iteradores.
+* La vista recorre con `<c:forEach items="${coleccion.recorrido}">`.
 
 ### Patrón 3 — Mediator (desacoplar los módulos, `mediador/`)
 Cada servicio es un **colega** (`extends Colega`): conoce solo al mediador y nunca a otro servicio.
@@ -95,6 +96,10 @@ Cada servicio es un **colega** (`extends Colega`): conoce solo al mediador y nun
 * **Consultas entre módulos:** Pagos pide al mediador el saldo de la factura (con bloqueo de
   fila dentro de su transacción); Facturas le pregunta si la factura tiene pagos y si el
   proveedor y los productos están activos; Proveedores y Productos le piden las categorías activas.
+* **Bajas (RF-CAT-05/06, RF-PROV-05, RF-PROD-05):** Categorías pregunta al mediador si hay proveedores o
+  productos asociados; Proveedores, si hay saldo pendiente; Productos, si alguna factura lo usa.
+* **Correo:** `RestablecimientoServicio` pide el envío al mediador y, ante `CLAVE_RESTABLECIDA`, el mediador
+  audita y ordena a `CorreoServicio` la confirmación.
 * **Punto de acceso:** `InicializadorAplicacion` crea el mediador, registra los colegas y lo
   deja en el contexto de la aplicación; los servlets usan `mediador().facturas()`, etc.
 
@@ -115,6 +120,7 @@ Cada servicio es un **colega** (`extends Colega`): conoce solo al mediador y nun
 
 1. **Base de datos:** abrir `BaseDatos/SGC_Nivel0.sql` en SSMS y ejecutarlo (F5).
    Crea la base `SGC_TrofeosSanchez`. Si ya existe, la borra y la vuelve a crear.
+   Si ya tiene la base y quiere conservar los datos, ejecute en su lugar `SGC_Actualizacion_Sprint5.sql`.
 2. **Credenciales:** la app usa el login SQL local `sgc_app` (solo lectura/escritura sobre
    `SGC_TrofeosSanchez`); su clave de prueba está en `src/main/resources/db.properties`.
    En otra PC: crear el login (ver comentario al final del script SQL) o cambiar
@@ -124,6 +130,11 @@ Cada servicio es un **colega** (`extends Colega`): conoce solo al mediador y nun
    (Maven descarga `jbcrypt` y `mssql-jdbc` la primera vez).
 4. *Properties → Run →* servidor **Payara Server** → *Run*. Abrir
    `http://localhost:8080/SGC_TrofeosSanchez/`.
+
+**Correo (RF-SIS-03):** para enviar correos reales defina las variables de entorno `SGC_CORREO_SERVIDOR`,
+`SGC_CORREO_PUERTO`, `SGC_CORREO_USUARIO`, `SGC_CORREO_CLAVE` y `SGC_CORREO_REMITENTE` (en Gmail, una contraseña de
+aplicación) y reinicie Payara. Sin servidor, cada mensaje se guarda como texto en
+`<carpeta del usuario>/SGC_TrofeosSanchez/archivos/correos-prueba`; de ahí se copia el enlace para probar.
 
 Al primer despliegue, la aplicación crea las cuentas de prueba con su contraseña cifrada con
 bcrypt. El script SQL no contiene contraseñas. Los PDF de facturas y las evidencias de pago
@@ -151,3 +162,6 @@ se guardan en `<carpeta del usuario>/SGC_TrofeosSanchez/archivos` (configurable 
 * Proveedor con RUC `1790012345001` → *“RUC inválido”*; con `1790012344001` → *“RUC ya registrado”*.
 * El Gerente entra a `/app/categorias` y ve *“No tiene permisos para acceder a este módulo”*; no ve
   formularios de registro y si envía uno por URL recibe 403 (RF-SIS-06 / RNF-01).
+* **Restablecer contraseña:** en el login, *¿Olvidó su contraseña?*; el enlace sirve una vez y por 30 minutos.
+* **Bajas:** inactivar una categoría con productos activos, un proveedor con saldo o un producto facturado muestra
+  el mensaje de bloqueo del SRS; eliminar una categoría pide confirmación y queda en la bitácora.

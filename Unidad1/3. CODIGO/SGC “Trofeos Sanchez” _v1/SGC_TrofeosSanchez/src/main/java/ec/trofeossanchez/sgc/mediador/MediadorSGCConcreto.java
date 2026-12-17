@@ -10,10 +10,12 @@ import ec.trofeossanchez.sgc.modelo.Usuario;
 import ec.trofeossanchez.sgc.servicio.AutenticacionServicio;
 import ec.trofeossanchez.sgc.servicio.BitacoraServicio;
 import ec.trofeossanchez.sgc.servicio.CategoriaServicio;
+import ec.trofeossanchez.sgc.servicio.CorreoServicio;
 import ec.trofeossanchez.sgc.servicio.FacturaServicio;
 import ec.trofeossanchez.sgc.servicio.PagoServicio;
 import ec.trofeossanchez.sgc.servicio.ProductoServicio;
 import ec.trofeossanchez.sgc.servicio.ProveedorServicio;
+import ec.trofeossanchez.sgc.servicio.RestablecimientoServicio;
 import ec.trofeossanchez.sgc.servicio.UsuarioServicio;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -29,6 +31,8 @@ import java.util.List;
 public class MediadorSGCConcreto implements MediadorSGC {
 
     private AutenticacionServicio autenticacion;
+    private RestablecimientoServicio restablecimiento;
+    private CorreoServicio correo;
     private UsuarioServicio usuarios;
     private BitacoraServicio bitacora;
     private CategoriaServicio categorias;
@@ -39,6 +43,8 @@ public class MediadorSGCConcreto implements MediadorSGC {
 
     // ---------- Registro de colegas ----------
     public void registrar(AutenticacionServicio s) { this.autenticacion = s; }
+    public void registrar(RestablecimientoServicio s) { this.restablecimiento = s; }
+    public void registrar(CorreoServicio s) { this.correo = s; }
     public void registrar(UsuarioServicio s) { this.usuarios = s; }
     public void registrar(BitacoraServicio s) { this.bitacora = s; }
     public void registrar(CategoriaServicio s) { this.categorias = s; }
@@ -59,14 +65,29 @@ public class MediadorSGCConcreto implements MediadorSGC {
                 bitacora.registrar(actor, Evento.INICIO_FALLIDO.getAccion(), "Quinto intento fallido");
                 bitacora.registrar(actor, evento.getAccion(), detalle);
             }
+            case CLAVE_RESTABLECIDA -> {
+                // RF-SIS-03 CA-03: además de auditarse, se confirma el cambio por correo
+                bitacora.registrar(actor, evento.getAccion(), detalle);
+                correo.enviarConfirmacion(actor);
+            }
             default -> bitacora.registrar(actor, evento.getAccion(), detalle);
         }
+    }
+
+    @Override
+    public void enviarEnlaceRestablecimiento(Usuario destinatario, String token, int minutosValidez) {
+        correo.enviarEnlace(destinatario, token, minutosValidez);
     }
 
     // ---------- Consultas entre colegas ----------
     @Override
     public List<Categoria> categoriasActivas() throws SQLException {
         return categorias.activas();
+    }
+
+    @Override
+    public List<Categoria> todasLasCategorias() throws SQLException {
+        return categorias.todas();
     }
 
     @Override
@@ -90,6 +111,11 @@ public class MediadorSGCConcreto implements MediadorSGC {
     }
 
     @Override
+    public int proveedoresDeCategoria(Connection c, int idCategoria, boolean soloActivos) throws SQLException {
+        return proveedores.contarPorCategoria(c, idCategoria, soloActivos);
+    }
+
+    @Override
     public List<Producto> productosActivos() throws SQLException {
         return productos.activos();
     }
@@ -97,6 +123,21 @@ public class MediadorSGCConcreto implements MediadorSGC {
     @Override
     public boolean productoActivo(Connection c, int idProducto) throws SQLException {
         return productos.estaActivo(c, idProducto);
+    }
+
+    @Override
+    public int productosDeCategoria(Connection c, int idCategoria, boolean soloActivos) throws SQLException {
+        return productos.contarPorCategoria(c, idCategoria, soloActivos);
+    }
+
+    @Override
+    public boolean proveedorConSaldoPendiente(Connection c, int idProveedor) throws SQLException {
+        return facturas.tieneSaldoPendiente(c, idProveedor);
+    }
+
+    @Override
+    public boolean productoFacturado(Connection c, int idProducto) throws SQLException {
+        return facturas.referenciaProducto(c, idProducto);
     }
 
     @Override
@@ -121,6 +162,7 @@ public class MediadorSGCConcreto implements MediadorSGC {
 
     // ---------- Acceso para los controladores ----------
     @Override public AutenticacionServicio autenticacion() { return autenticacion; }
+    @Override public RestablecimientoServicio restablecimiento() { return restablecimiento; }
     @Override public UsuarioServicio usuarios() { return usuarios; }
     @Override public BitacoraServicio bitacora() { return bitacora; }
     @Override public CategoriaServicio categorias() { return categorias; }

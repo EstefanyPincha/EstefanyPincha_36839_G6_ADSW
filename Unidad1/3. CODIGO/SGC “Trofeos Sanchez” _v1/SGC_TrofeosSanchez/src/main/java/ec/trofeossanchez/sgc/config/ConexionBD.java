@@ -70,6 +70,12 @@ public class ConexionBD implements AutoCloseable {
         return config.getProperty(nombre, porDefecto);
     }
 
+    /** Propiedad de configuración; si existe la variable de entorno, tiene prioridad. */
+    public String getConfiguracion(String propiedad, String variable, String porDefecto) {
+        String valor = valorConEntorno(propiedad, variable);
+        return valor == null || valor.isBlank() ? porDefecto : valor.trim();
+    }
+
     private String valorConEntorno(String propiedad, String variable) {
         String env = System.getenv(variable);
         return (env != null && !env.isBlank()) ? env : config.getProperty(propiedad);

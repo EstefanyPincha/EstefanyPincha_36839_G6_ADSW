@@ -1,18 +1,19 @@
 package ec.trofeossanchez.sgc.iterador;
 
-import ec.trofeossanchez.sgc.modelo.Factura;
 import java.util.NoSuchElementException;
 
 /**
- * PATRÓN ITERATOR — Iterador concreto que recorre todas las facturas de la
- * colección, una a una, en su orden (fecha de emisión descendente).
+ * PATRÓN ITERATOR — Iterador concreto que recorre todos los elementos de la
+ * colección, uno a uno, en su orden.
+ *
+ * @param <T> tipo de elemento que se recorre
  */
-public class IteradorSecuencial implements IteradorFacturas {
+public class IteradorSecuencial<T> implements Iterador<T> {
 
-    private final ColeccionFacturas coleccion;
+    private final Coleccion<T> coleccion;
     private int posicion;
 
-    public IteradorSecuencial(ColeccionFacturas coleccion) {
+    public IteradorSecuencial(Coleccion<T> coleccion) {
         this.coleccion = coleccion;
     }
 
@@ -22,9 +23,9 @@ public class IteradorSecuencial implements IteradorFacturas {
     }
 
     @Override
-    public Factura siguiente() {
+    public T siguiente() {
         if (!tieneSiguiente()) {
-            throw new NoSuchElementException("No hay más facturas");
+            throw new NoSuchElementException("No hay más elementos");
         }
         return coleccion.obtener(posicion++);
     }

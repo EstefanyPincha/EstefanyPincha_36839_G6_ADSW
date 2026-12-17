@@ -11,19 +11,37 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Acceso a datos de categorías (RF-CAT-01 registro, RF-CAT-03 filtros). */
+/** Acceso a datos de categorías (RF-CAT-01 a RF-CAT-06). */
 public class CategoriaDAO extends BaseDAO {
+
+    private static final String SELECT =
+            "SELECT c.id_categoria, c.codigo, c.nombre, c.activo, "
+            + " (SELECT COUNT(*) FROM Producto p WHERE p.id_categoria = c.id_categoria) AS num_productos, "
+            + " (SELECT COUNT(*) FROM Proveedor v WHERE v.id_categoria = c.id_categoria) AS num_proveedores "
+            + "FROM Categoria c";
 
     public CategoriaDAO(ConexionBD conexionBD) {
         super(conexionBD);
     }
 
+    /** Busca por id; null si no existe. */
+    public Categoria buscarPorId(int id) throws SQLException {
+        try (Connection c = abrir()) {
+            return buscarPorId(c, id);
+        }
+    }
+
+    public Categoria buscarPorId(Connection c, int id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(SELECT + " WHERE c.id_categoria = ?")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        }
+    }
+
     public List<Categoria> listar(FiltroConsulta f) throws SQLException {
-        StringBuilder sql = new StringBuilder(
-                "SELECT c.id_categoria, c.codigo, c.nombre, c.activo, "
-                + " (SELECT COUNT(*) FROM Producto p WHERE p.id_categoria = c.id_categoria) AS num_productos, "
-                + " (SELECT COUNT(*) FROM Proveedor v WHERE v.id_categoria = c.id_categoria) AS num_proveedores "
-                + "FROM Categoria c WHERE 1=1");
+        StringBuilder sql = new StringBuilder(SELECT).append(" WHERE 1=1");
         List<Object> params = new ArrayList<>();
         if (f.getTexto() != null && !f.getTexto().isBlank()) {
             sql.append(" AND c.nombre LIKE ?");
@@ -39,39 +57,18 @@ public class CategoriaDAO extends BaseDAO {
             asignar(ps, params);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Categoria cat = new Categoria();
-                    cat.setId(rs.getInt("id_categoria"));
-                    cat.setCodigo(rs.getString("codigo"));
-                    cat.setNombre(rs.getString("nombre"));
-                    cat.setActivo(rs.getBoolean("activo"));
-                    cat.setNumProductos(rs.getInt("num_productos"));
-                    cat.setNumProveedores(rs.getInt("num_proveedores"));
-                    lista.add(cat);
+                    lista.add(mapear(rs));
                 }
             }
         }
         return lista;
     }
 
-    /** Todas las categorías, para los combos de filtro. */
-    public List<Categoria> listarTodas() throws SQLException {
-        return listar(new FiltroConsulta());
-    }
-
-    public String nombrePorId(int id) throws SQLException {
-        try (Connection c = abrir();
-             PreparedStatement ps = c.prepareStatement("SELECT nombre FROM Categoria WHERE id_categoria = ?")) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getString(1) : null;
-            }
-        }
-    }
-
-    /** RF-CAT-01 CA-02: el nombre no puede repetirse (sin distinguir mayúsculas). */
-    public boolean existeNombre(Connection c, String nombre) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("SELECT 1 FROM Categoria WHERE UPPER(nombre) = UPPER(?)")) {
+    /** RF-CAT-01 CA-02 y RF-CAT-02 CA-01: el nombre no se repite (sin distinguir mayúsculas). */
+    public boolean existeNombre(Connection c, String nombre, int excluirId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT 1 FROM Categoria WHERE UPPER(nombre) = UPPER(?) AND id_categoria <> ?")) {
             ps.setString(1, nombre);
+            ps.setInt(2, excluirId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -113,5 +110,40 @@ public class CategoriaDAO extends BaseDAO {
                 return rs.next();
             }
         }
+    }
+
+    public void actualizarNombre(Connection c, int id, String nombre) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE Categoria SET nombre = ? WHERE id_categoria = ?")) {
+            ps.setString(1, nombre);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Baja lógica (RF-CAT-05): conserva el registro y su historial. */
+    public void inactivar(Connection c, int id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE Categoria SET activo = 0 WHERE id_categoria = ?")) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Baja física (RF-CAT-06): permanente. Las claves foráneas impiden borrar una categoría con asociados. */
+    public void eliminar(Connection c, int id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM Categoria WHERE id_categoria = ?")) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+
+    private static Categoria mapear(ResultSet rs) throws SQLException {
+        Categoria cat = new Categoria();
+        cat.setId(rs.getInt("id_categoria"));
+        cat.setCodigo(rs.getString("codigo"));
+        cat.setNombre(rs.getString("nombre"));
+        cat.setActivo(rs.getBoolean("activo"));
+        cat.setNumProductos(rs.getInt("num_productos"));
+        cat.setNumProveedores(rs.getInt("num_proveedores"));
+        return cat;
     }
 }

@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   iconos();
 });
 
-/* ---------- Filtros que actualizan listado y panel sin recargar (RF-FAC-04, RF-PAG-03) ---------- */
+/* ---------- Filtros que actualizan listado y panel sin recargar (RF-FAC, PAG, CAT, PROV, PROD) ---------- */
 function moneda(valor) {
   return '$ ' + valor.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
@@ -83,6 +83,14 @@ document.addEventListener('DOMContentLoaded', () => {
       i.addEventListener('input', () => { clearTimeout(pendiente); pendiente = setTimeout(actualizar, 400); }));
     form.addEventListener('submit', e => { e.preventDefault(); actualizar(); });
   });
+});
+
+/* ---------- Confirmación de acciones de baja (RF-CAT-05/06, RF-PROV-05, RF-PROD-05) ---------- */
+document.addEventListener('submit', e => {
+  const mensaje = e.target.dataset.confirmar;
+  if (!mensaje) return;
+  if (!confirm(mensaje)) { e.preventDefault(); return; }
+  if (e.target.elements.confirmado) e.target.elements.confirmado.value = '1';
 });
 
 /* ---------- Detalle de factura: agregar/quitar ítems y recalcular el total (RF-FAC-01) ---------- */
