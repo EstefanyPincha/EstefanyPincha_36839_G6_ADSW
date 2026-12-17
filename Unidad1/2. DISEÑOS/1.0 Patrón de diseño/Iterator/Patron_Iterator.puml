@@ -2,12 +2,12 @@
 /'
 === METADATOS DE TRAZABILIDAD ===
 Patrón: Iterator (comportamiento)
-Caso de uso Nivel 0: Gestionar Compras → Facturas y Pagos
-Requisitos (SRS): RF-FAC-03, RF-FAC-04, RF-PAG-01, RF-PAG-03
-Historias Jira: SCRUM-39, SCRUM-40, SCRUM-38, SCRUM-18 (Finalizado)
+Caso de uso Nivel 0: Gestionar Compras → Categorías, Proveedores, Productos, Facturas y Pagos
+Requisitos (SRS): RF-CAT-04, RF-PROV-04, RF-PROV-05, RF-PROD-04, RF-FAC-03, RF-FAC-04, RF-PAG-01, RF-PAG-03
+Historias Jira: SCRUM-32, SCRUM-30, SCRUM-36, SCRUM-29, SCRUM-39, SCRUM-40, SCRUM-38, SCRUM-18 (En curso)
 Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
-Versión: v1.0
-Fecha: 09/12/2026
+Versión: v2.0
+Fecha: 17/12/2026
 Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
 '/
 skinparam defaultFontName Arial
@@ -22,78 +22,99 @@ skinparam note {
   BorderColor #B8A100
 }
 hide empty members
-title Patrón Iterator - Recorrido de la colección de facturas
+title Patrón Iterator - Recorrido genérico de las colecciones y paneles
 
-interface AgregadoFacturas <<Aggregate>> {
-  + crearIterador() : IteradorFacturas
-  + crearIteradorPorEstado(estado : String) : IteradorFacturas
-  + crearIteradorConSaldo() : IteradorFacturas
-  + crearIteradorVencidas() : IteradorFacturas
+interface "Agregado<T>" as Agregado <<Aggregate>> {
+  + crearIterador() : Iterador<T>
   + tamanio() : int
 }
 
-class ColeccionFacturas <<ConcreteAggregate>> {
-  - facturas : List<Factura>
-  + getRecorrido() : Iterator<Factura>
-  + isVacia() : boolean
-  + primeras(n : int) : List<Factura>
-}
-
-interface IteradorFacturas <<Iterator>> {
+interface "Iterador<T>" as Iterador <<Iterator>> {
   + tieneSiguiente() : boolean
-  + siguiente() : Factura
+  + siguiente() : T
   + reiniciar() : void
 }
 
-class IteradorSecuencial <<ConcreteIterator>> {
-  - coleccion : ColeccionFacturas
+abstract class "Coleccion<T>" as Coleccion <<ConcreteAggregate>> {
+  - elementos : List<T>
+  + crearIterador() : Iterador<T>
+  # crearIteradorFiltrado(condicion : Predicate<T>) : Iterador<T>
+  + getRecorrido() : Iterator<T>
+  + isVacia() : boolean
+}
+
+class "IteradorSecuencial<T>" as IteradorSecuencial <<ConcreteIterator>> {
+  - coleccion : Coleccion<T>
   - posicion : int
 }
 
-class IteradorFiltrado <<ConcreteIterator>> {
-  - base : IteradorFacturas
-  - condicion : Predicate<Factura>
-  - proxima : Factura
+class "IteradorFiltrado<T>" as IteradorFiltrado <<ConcreteIterator>> {
+  - base : Iterador<T>
+  - condicion : Predicate<T>
+  - proximo : T
 }
 
-class ResumenFacturas <<Client>> {
-  - cantidad : int
-  - pendientes : int
-  - parciales : int
-  - pagadas : int
-  - vencidas : int
-  - sumaTotal : BigDecimal
-  - sumaPagado : BigDecimal
-  - sumaSaldo : BigDecimal
-  + {static} calcular(it : IteradorFacturas) : ResumenFacturas
+class ColeccionFacturas {
+  + crearIteradorPorEstado(estado : String) : Iterador<Factura>
+  + crearIteradorConSaldo() : Iterador<Factura>
+  + crearIteradorVencidas() : Iterador<Factura>
+  + primeras(n : int) : ColeccionFacturas
 }
-
-class Factura {
-  - numero : String
-  - total : BigDecimal
-  - saldo : BigDecimal
-  - estado : String
-  + isVencida() : boolean
+class ColeccionCategorias {
+  + crearIteradorActivas() : Iterador<Categoria>
+  + crearIteradorInactivas() : Iterador<Categoria>
 }
+class ColeccionProveedores {
+  + crearIteradorActivos() : Iterador<Proveedor>
+  + crearIteradorInactivos() : Iterador<Proveedor>
+}
+class ColeccionProductos
 
-class FacturaServicio <<Client>>
-class PagoServicio <<Client>>
+  class ResumenFacturas <<Client>> {
+    + {static} calcular(it : Iterador<Factura>) : ResumenFacturas
+  }
+  class ResumenCategorias <<Client>> {
+    + {static} calcular(c : ColeccionCategorias) : ResumenCategorias
+  }
+  class ResumenProveedores <<Client>> {
+    + {static} calcular(c : ColeccionProveedores) : ResumenProveedores
+  }
+  class ResumenProductos <<Client>> {
+    + {static} calcular(it : Iterador<Producto>) : ResumenProductos
+  }
+  class ConteoPanel <<record>> {
+    + etiqueta : String
+    + cantidad : int
+    + porcentaje : int
+  }
 
-AgregadoFacturas <|.. ColeccionFacturas
-IteradorFacturas <|.. IteradorSecuencial
-IteradorFacturas <|.. IteradorFiltrado
-ColeccionFacturas ..> IteradorSecuencial : crea
-ColeccionFacturas ..> IteradorFiltrado : crea
-IteradorFiltrado o--> IteradorFacturas : recorre la base
-ColeccionFacturas o--> "*" Factura
-IteradorFacturas ..> Factura : devuelve
-ResumenFacturas ..> IteradorFacturas : recorre
-FacturaServicio ..> AgregadoFacturas : RF-FAC-03 / RF-FAC-04
-PagoServicio ..> AgregadoFacturas : RF-PAG-01 / RF-PAG-03
+Agregado <|.. Coleccion
+Coleccion -right-> Iterador : crea iteradores >
+Iterador <|.. IteradorSecuencial
+Iterador <|.. IteradorFiltrado
+Coleccion <|-- ColeccionFacturas
+Coleccion <|-- ColeccionCategorias
+Coleccion <|-- ColeccionProveedores
+Coleccion <|-- ColeccionProductos
+IteradorFiltrado o--> Iterador : recorre la base
+ResumenFacturas ..> ColeccionFacturas : recorre con\nsus iteradores
+ResumenProductos ..> ColeccionProductos : recorre
+ColeccionFacturas -[hidden]down- ResumenFacturas
+ColeccionProductos -[hidden]down- ResumenProductos
+ResumenProductos -[hidden]down- ConteoPanel
+ResumenCategorias ..> ColeccionCategorias : activas / inactivas
+ResumenProveedores ..> ColeccionProveedores : activos / inactivos
+ResumenProductos ..> ConteoPanel : por categoría
+ResumenProveedores ..> ConteoPanel : facturas por proveedor
 
 note bottom of IteradorFiltrado
-  porEstado: estado = Pendiente/Parcial/Pagada
-  conSaldo: saldo > 0 (facturas por pagar)
-  vencidas: fechaVencimiento < hoy y saldo > 0
+  Facturas: por estado (RF-FAC-03), con saldo
+  (RF-PAG-01, RF-PROV-05) y vencidas (RF-PAG-03).
+  Categorías y proveedores: activos e inactivos
+  (RF-CAT-04, RF-PROV-04).
+end note
+note top of Coleccion
+  Las vistas JSP recorren con
+  <c:forEach items="${coleccion.recorrido}">.
 end note
 @enduml

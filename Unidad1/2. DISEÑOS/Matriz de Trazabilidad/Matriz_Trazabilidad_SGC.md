@@ -73,4 +73,4 @@ Relaciona cada requisito del SRS con su historia de Jira, los diagramas de dise�
 - **RF-PROD-03**: el botón Exportar ya es visible solo para el Gerente General, pero está deshabilitado hasta implementar RF-REP-05 y RF-REP-06 (Sprint 9).
 - **RF-PAG-04** (Sprint 7, vence el 20/12/2026) todavía no está implementado; por eso la tabla `Notificacion` está en el diagrama ER (1.5) y no en la base de datos.
 - **RF-SIS-03**: la tabla `TokenRestablecimiento` ya está en `SGC_Nivel0.sql`. El envío real de correo requiere configurar un servidor SMTP.
-- El patrón Iterator ahora es genérico (`Iterador<T>`, `Agregado<T>`, `Coleccion<T>`); los diagramas de 1.0 Patrones de diseño muestran la versión anterior, solo de facturas.
+- Los diagramas de 1.0 Patrones de diseño se actualizaron a la versión 2.0 (17/12/2026): Iterator genérico (`Iterador<T>`, `Agregado<T>`, `Coleccion<T>`), Mediator con 10 servicios y State con el enlace de restablecimiento (RF-SIS-03).

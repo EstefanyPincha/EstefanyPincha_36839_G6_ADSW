@@ -3,11 +3,11 @@
 === METADATOS DE TRAZABILIDAD ===
 Patrón: Mediator (comportamiento)
 Caso de uso Nivel 0: Administrar Sistema y Gestionar Compras (comunicación entre módulos)
-Requisitos (SRS): RNF-07, RF-FAC-01, RF-FAC-02, RF-PAG-01, RF-PROV-01, RF-PROD-01, RF-CAT-01
-Historias Jira: SCRUM-15, SCRUM-16, SCRUM-37, SCRUM-38, SCRUM-13, SCRUM-33, SCRUM-26 (Finalizado)
+Requisitos (SRS): RNF-07, RF-SIS-03, RF-SIS-04, RF-CAT-01/02/05/06, RF-PROV-01/02/05, RF-PROD-01/02/05, RF-FAC-01/02, RF-PAG-01
+Historias Jira: SCRUM-15, 7, 22, 26, 27, 10, 11, 13, 14, 36, 33, 34, 12, 16, 37, 38 (En curso)
 Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
-Versión: v1.0
-Fecha: 09/12/2026
+Versión: v2.0
+Fecha: 17/12/2026
 Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
 '/
 skinparam defaultFontName Arial
@@ -25,25 +25,28 @@ hide empty members
 title Patrón Mediator - Desacoplamiento de los módulos del SGC
 
 interface MediadorSGC <<Mediator>> {
+  .. Eventos y correo ..
   + notificar(emisor : Colega, e : Evento, actor : Usuario, detalle : String) : void
-  + saldoFacturaBloqueada(c : Connection, idFactura : int) : Factura
-  + pagosDeFactura(c : Connection, idFactura : int) : int
-  + proveedorActivo(c : Connection, id : int) : boolean
-  + productoActivo(c : Connection, id : int) : boolean
-  + categoriaActiva(c : Connection, id : int) : boolean
+  + enviarEnlaceRestablecimiento(u : Usuario, token : String, minutos : int) : void
+  .. Catálogos ..
+  + categoriaActiva(c, id : int) : boolean
+  + proveedorActivo(c, id : int) : boolean
+  + productoActivo(c, id : int) : boolean
+  + categoriasActivas() / proveedoresActivos() / productosActivos() : List
+  .. Bajas (RF-CAT-05/06, RF-PROV-05, RF-PROD-05) ..
+  + proveedoresDeCategoria(c, id : int, soloActivos : boolean) : int
+  + productosDeCategoria(c, id : int, soloActivos : boolean) : int
+  + proveedorConSaldoPendiente(c, id : int) : boolean
+  + productoFacturado(c, id : int) : boolean
+  .. Facturas y pagos ..
   + consultarFacturas(f : FiltroConsulta) : ColeccionFacturas
   + facturasPorPagar() : ColeccionFacturas
+  + saldoFacturaBloqueada(c, id : int) : Factura
+  + pagosDeFactura(c, id : int) : int
 }
 
 class MediadorSGCConcreto <<ConcreteMediator>> {
-  - autenticacion : AutenticacionServicio
-  - usuarios : UsuarioServicio
-  - bitacora : BitacoraServicio
-  - categorias : CategoriaServicio
-  - proveedores : ProveedorServicio
-  - productos : ProductoServicio
-  - facturas : FacturaServicio
-  - pagos : PagoServicio
+  + registrar(s : <servicio>) : void
 }
 
 abstract class Colega <<Colleague>> {
@@ -51,32 +54,34 @@ abstract class Colega <<Colleague>> {
   # notificar(e : Evento, actor : Usuario, detalle : String) : void
 }
 
-enum Evento {
-  INICIO_SESION
-  INICIO_FALLIDO
-  CUENTA_BLOQUEADA
-  CIERRE_SESION
-  USUARIO_CREADO
-  CATEGORIA_REGISTRADA
-  PROVEEDOR_REGISTRADO
-  PRODUCTO_REGISTRADO
-  FACTURA_REGISTRADA
-  FACTURA_MODIFICADA
-  PAGO_REGISTRADO
-}
-
 abstract class ServicioBase {
   # enTransaccion(trabajo) : T
 }
 
-class AutenticacionServicio <<ConcreteColleague>>
-class UsuarioServicio <<ConcreteColleague>>
-class BitacoraServicio <<ConcreteColleague>>
-class CategoriaServicio <<ConcreteColleague>>
-class ProveedorServicio <<ConcreteColleague>>
-class ProductoServicio <<ConcreteColleague>>
-class FacturaServicio <<ConcreteColleague>>
-class PagoServicio <<ConcreteColleague>>
+enum Evento {
+  INICIO_SESION, INICIO_FALLIDO
+  CUENTA_BLOQUEADA, CUENTA_DESBLOQUEADA, CIERRE_SESION
+  RESTABLECIMIENTO_SOLICITADO, CLAVE_RESTABLECIDA
+  CORREO_NO_ENVIADO, ACCESO_DENEGADO, PERFIL_MODIFICADO
+  USUARIO_CREADO / MODIFICADO / INACTIVADO
+  CATEGORIA_REGISTRADA / MODIFICADA / INACTIVADA / ELIMINADA
+  PROVEEDOR_REGISTRADO / MODIFICADO / INACTIVADO
+  PRODUCTO_REGISTRADO / MODIFICADO / INACTIVADO
+  FACTURA_REGISTRADA / MODIFICADA, PAGO_REGISTRADO
+}
+
+package "Colegas concretos (paquete servicio)" {
+  class AutenticacionServicio <<ConcreteColleague>>
+  class RestablecimientoServicio <<ConcreteColleague>>
+  class CorreoServicio <<ConcreteColleague>>
+  class UsuarioServicio <<ConcreteColleague>>
+  class BitacoraServicio <<ConcreteColleague>>
+  class CategoriaServicio <<ConcreteColleague>>
+  class ProveedorServicio <<ConcreteColleague>>
+  class ProductoServicio <<ConcreteColleague>>
+  class FacturaServicio <<ConcreteColleague>>
+  class PagoServicio <<ConcreteColleague>>
+}
 
 class InicializadorAplicacion {
   + contextInitialized(e) : void
@@ -87,6 +92,8 @@ Colega --> MediadorSGC : conoce solo al mediador
 Colega ..> Evento
 Colega <|-- ServicioBase
 ServicioBase <|-- AutenticacionServicio
+ServicioBase <|-- RestablecimientoServicio
+ServicioBase <|-- CorreoServicio
 ServicioBase <|-- UsuarioServicio
 ServicioBase <|-- BitacoraServicio
 ServicioBase <|-- CategoriaServicio
@@ -94,13 +101,19 @@ ServicioBase <|-- ProveedorServicio
 ServicioBase <|-- ProductoServicio
 ServicioBase <|-- FacturaServicio
 ServicioBase <|-- PagoServicio
-MediadorSGCConcreto o--> "8" ServicioBase : coordina
-InicializadorAplicacion ..> MediadorSGCConcreto : construye al iniciar
+MediadorSGCConcreto o--> "10" ServicioBase : coordina
+InicializadorAplicacion ..> MediadorSGCConcreto : construye y registra\nlos servicios al iniciar
 
-note bottom of MediadorSGCConcreto
-  Ejemplos: PagoServicio pide al mediador el saldo de la
-  factura; FacturaServicio pregunta si ya tiene pagos y si
-  el proveedor/productos están activos. Todo evento llega
-  al mediador y se registra en la bitácora (RNF-07).
+note right of MediadorSGCConcreto
+  Todo evento llega al mediador y se registra
+  en la bitácora (RNF-07). Además:
+  - CUENTA_BLOQUEADA: audita el bloqueo.
+  - CLAVE_RESTABLECIDA: audita y pide a
+    CorreoServicio el correo de confirmación.
+  Ejemplos de consultas: Categorías pregunta si
+  hay proveedores o productos asociados antes de
+  inactivar o eliminar; Proveedores, si hay saldo
+  pendiente; Productos, si alguna factura lo usa;
+  Pagos pide el saldo de la factura.
 end note
 @enduml

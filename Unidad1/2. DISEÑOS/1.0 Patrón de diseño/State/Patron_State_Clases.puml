@@ -2,12 +2,12 @@
 /'
 === METADATOS DE TRAZABILIDAD ===
 Patrón: State (comportamiento)
-Caso de uso Nivel 0: Administrar Sistema → Iniciar Sesión
-Requisitos (SRS): RF-SIS-01, RNF-02, RNF-07, RNF-08
-Historias Jira: SCRUM-1, SCRUM-9, SCRUM-15 (Finalizado); SCRUM-25 (Por hacer)
+Caso de uso Nivel 0: Administrar Sistema → Iniciar Sesión y Restablecer Contraseña
+Requisitos (SRS): RF-SIS-01, RF-SIS-03, RNF-02, RNF-07, RNF-08
+Historias Jira: SCRUM-1, SCRUM-7, SCRUM-9, SCRUM-15, SCRUM-25 (En curso)
 Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
-Versión: v1.0
-Fecha: 09/12/2026
+Versión: v2.0
+Fecha: 17/12/2026
 Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
 '/
 skinparam defaultFontName Arial
@@ -21,8 +21,65 @@ skinparam note {
   BackgroundColor #FFFDE7
   BorderColor #B8A100
 }
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #8AA9C9
+}
 hide empty members
-title Patrón State - Autenticación de la cuenta (RF-SIS-01)
+title Patrón State - Cuenta al iniciar sesión (RF-SIS-01) y enlace de restablecimiento (RF-SIS-03)
+
+package "Iniciar sesión (RF-SIS-01)" {
+  class AutenticacionServicio <<Client>> {
+    + autenticar(login : String, clave : String) : Usuario
+  }
+  class ContextoAutenticacion <<Context>> {
+    + {static} MAX_INTENTOS : int = 5
+    + {static} MINUTOS_BLOQUEO : int = 15
+    - estado : EstadoCuenta
+    - usuario : Usuario
+    - eventos : List<EventoLogin>
+    + autenticar(clave : String) : Usuario
+    + cambiarEstado(nuevo : EstadoCuenta) : void
+    ~ claveCorrecta(clave : String) : boolean
+    ~ registrarEvento(e : Evento, detalle : String) : void
+  }
+  interface EstadoCuenta <<State>> {
+    + autenticar(ctx : ContextoAutenticacion, clave : String) : Usuario
+    + getNombre() : String
+  }
+  class EstadoActiva <<ConcreteState>>
+  class EstadoBloqueada <<ConcreteState>>
+  class EstadoInactiva <<ConcreteState>>
+  class EstadoSinCuenta <<ConcreteState>>
+}
+
+package "Restablecer contraseña (RF-SIS-03)" {
+  class RestablecimientoServicio <<Client>> {
+    + solicitar(correo : String) : void
+    + comprobar(token : String) : void
+    + restablecer(token : String, clave : String, repetida : String) : void
+  }
+  class ContextoRestablecimiento <<Context>> {
+    + {static} MINUTOS_VALIDEZ : int = 30
+    - estado : EstadoEnlace
+    - usuario : Usuario
+    + abrir() : void
+    + restablecer(claveNueva : String) : Usuario
+    ~ cambiarEstado(nuevo : EstadoEnlace) : void
+  }
+  interface EstadoEnlace <<State>> {
+    + abrir(ctx : ContextoRestablecimiento) : void
+    + restablecer(ctx : ContextoRestablecimiento, claveNueva : String) : Usuario
+    + getNombre() : String
+  }
+  class EnlaceVigente <<ConcreteState>>
+  abstract class EnlaceRechazado <<ConcreteState>> {
+    # {abstract} mensaje() : String
+  }
+  class EnlaceExpirado <<ConcreteState>>
+  class EnlaceUsado <<ConcreteState>>
+  class EnlaceInexistente <<ConcreteState>>
+}
 
 class Usuario {
   - intentosFallidos : int
@@ -30,39 +87,10 @@ class Usuario {
   - activo : boolean
   - fechaFinalizacion : LocalDate
 }
-
-class ContextoAutenticacion <<Context>> {
-  + {static} MAX_INTENTOS : int = 5
-  + {static} MINUTOS_BLOQUEO : int = 15
-  - estado : EstadoCuenta
-  - usuario : Usuario
-  + autenticar(clave : String) : Usuario
-  + cambiarEstado(nuevo : EstadoCuenta) : void
-  ~ claveCorrecta(clave : String) : boolean
-  ~ registrarEvento(e : Evento, detalle : String) : void
-  ~ {static} estadoInicial(u : Usuario, ahora) : EstadoCuenta
-}
-
-interface EstadoCuenta <<State>> {
-  + autenticar(ctx : ContextoAutenticacion, clave : String) : Usuario
-  + getNombre() : String
-}
-
-class EstadoActiva <<ConcreteState>> {
-  + autenticar(ctx, clave) : Usuario
-}
-class EstadoBloqueada <<ConcreteState>> {
-  + autenticar(ctx, clave) : Usuario
-}
-class EstadoInactiva <<ConcreteState>> {
-  + autenticar(ctx, clave) : Usuario
-}
-class EstadoSinCuenta <<ConcreteState>> {
-  + autenticar(ctx, clave) : Usuario
-}
-
-class AutenticacionServicio <<Client>> {
-  + iniciarSesion(usuario : String, clave : String) : Usuario
+class TokenRestablecimiento {
+  - idUsuario : int
+  - fechaExpiracion : LocalDateTime
+  - usado : boolean
 }
 
 AutenticacionServicio ..> ContextoAutenticacion : crea y usa
@@ -72,12 +100,27 @@ EstadoCuenta <|.. EstadoActiva
 EstadoCuenta <|.. EstadoBloqueada
 EstadoCuenta <|.. EstadoInactiva
 EstadoCuenta <|.. EstadoSinCuenta
-EstadoActiva ..> EstadoBloqueada : cambiarEstado()\n[5.º intento fallido]
-EstadoBloqueada ..> EstadoActiva : cambiarEstado()\n[pasaron 15 min]
+EstadoActiva ..> EstadoBloqueada : [5.º intento fallido]
+EstadoBloqueada ..> EstadoActiva : [pasaron 15 min]
 
-note right of EstadoCuenta
-  Cada estado decide si permite el ingreso
-  y a qué estado pasa la cuenta. El contexto
-  solo delega: no hay cadenas de if/else.
+RestablecimientoServicio ..> ContextoRestablecimiento : crea y usa
+ContextoRestablecimiento o--> "1" EstadoEnlace : estado actual
+ContextoRestablecimiento --> "0..1" TokenRestablecimiento
+EstadoEnlace <|.. EnlaceVigente
+EstadoEnlace <|.. EnlaceRechazado
+EnlaceRechazado <|-- EnlaceExpirado
+EnlaceRechazado <|-- EnlaceUsado
+EnlaceRechazado <|-- EnlaceInexistente
+EnlaceVigente ..> EnlaceUsado : [contraseña cambiada]
+
+note bottom of EstadoCuenta
+  Cada estado decide si permite el ingreso,
+  registra el evento (RNF-07, RNF-08) y a qué
+  estado pasa la cuenta. El contexto solo delega.
+end note
+note bottom of EnlaceRechazado
+  Los tres estados rechazados comparten el
+  comportamiento y solo cambian el mensaje:
+  "expirado", "ya utilizado" o "no válido".
 end note
 @enduml

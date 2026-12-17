@@ -3,11 +3,11 @@
 === METADATOS DE TRAZABILIDAD ===
 Patrón: State (comportamiento)
 Caso de uso Nivel 0: Administrar Sistema → Iniciar Sesión
-Requisitos (SRS): RF-SIS-01
-Historias Jira: SCRUM-1, SCRUM-9, SCRUM-15 (Finalizado); SCRUM-25 (Por hacer)
+Requisitos (SRS): RF-SIS-01, RNF-08
+Historias Jira: SCRUM-1, SCRUM-9, SCRUM-25 (En curso)
 Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
-Versión: v1.0
-Fecha: 09/12/2026
+Versión: v2.0
+Fecha: 17/12/2026
 Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
 '/
 skinparam defaultFontName Arial
@@ -35,7 +35,7 @@ state EstadoBloqueada : rechaza el ingreso hasta\nque pasen 15 minutos
 state EstadoInactiva : rechaza siempre
 state EstadoSinCuenta : mensaje genérico\n(no revela si existe)
 
-EstadoActiva --> EstadoActiva : clave incorrecta\n[intentos < 5]
+EstadoActiva --> EstadoActiva : clave incorrecta\n[intentos < 5] /\nregistra LOGIN_FALLIDO
 EstadoActiva --> EstadoBloqueada : 5.º intento fallido /\nregistra CUENTA_BLOQUEADA
 EstadoBloqueada --> EstadoActiva : pasaron 15 min /\nregistra CUENTA_DESBLOQUEADA
 EstadoActiva --> [*] : ingreso exitoso

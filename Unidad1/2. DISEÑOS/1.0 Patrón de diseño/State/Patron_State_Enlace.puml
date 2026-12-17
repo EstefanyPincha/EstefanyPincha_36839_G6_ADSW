@@ -1,0 +1,42 @@
+@startuml Patron_State_Enlace
+/'
+=== METADATOS DE TRAZABILIDAD ===
+Patrón: State (comportamiento)
+Caso de uso Nivel 0: Administrar Sistema → Restablecer Contraseña
+Requisitos (SRS): RF-SIS-03, RNF-02, RNF-07
+Historias Jira: SCRUM-7 (En curso)
+Proyecto: Sistema de Gestión de Compras «Trofeos Sánchez»
+Versión: v2.0
+Fecha: 17/12/2026
+Autores: Rubén Bustos, Estefany Pincha y Mateo Venegas
+'/
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B8A100
+}
+title Patrón State - Estados del enlace de restablecimiento (RF-SIS-03)
+
+[*] --> EnlaceInexistente : token desconocido
+[*] --> EnlaceUsado : token ya usado o\nreemplazado por uno nuevo
+[*] --> EnlaceExpirado : pasaron 30 minutos
+[*] --> EnlaceVigente : token válido y\nantes de 30 minutos
+
+state EnlaceVigente : abrir → muestra el formulario
+state EnlaceVigente : restablecer → valida y guarda la\nnueva contraseña con bcrypt
+state EnlaceUsado : rechaza: "ya fue utilizado"
+state EnlaceExpirado : rechaza: "ha expirado"
+state EnlaceInexistente : rechaza: "no es válido"
+
+EnlaceVigente --> EnlaceUsado : contraseña cambiada /\nregistra CLAVE_RESTABLECIDA\ny envía correo de confirmación
+EnlaceUsado --> [*]
+EnlaceExpirado --> [*]
+EnlaceInexistente --> [*]
+
+note right of EnlaceVigente
+  Solo se guarda el hash del token.
+  Al pedir un enlace nuevo, el anterior
+  queda como usado (un solo enlace vigente).
+end note
+@enduml
