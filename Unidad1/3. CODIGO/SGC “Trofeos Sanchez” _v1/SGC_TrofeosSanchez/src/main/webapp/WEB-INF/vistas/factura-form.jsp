@@ -16,15 +16,26 @@
           <c:out value="${msgBloqueo}"/>. Puede cambiar las fechas y los ítems siempre que el total se mantenga.</div></div>
       </c:when>
       <c:otherwise>
-        <div class="card-desc">Campos obligatorios (*). El total se calcula a partir de los ítems de detalle.</div>
+        <div class="card-desc">Complete los campos obligatorios (*) y adjunte el PDF de la factura como evidencia.</div>
       </c:otherwise>
     </c:choose>
+
     <div class="form-row">
-      <div class="fg"><label>N.° de factura *</label>
+      <div class="fg"><label>Número de factura *</label>
         <input name="numero" required maxlength="17" pattern="[0-9]{3}-[0-9]{3}-[0-9]{9}" placeholder="025-020-000388951"
                value="<c:out value='${form.numero}'/>">
-        <div class="hint"><i data-lucide="info"></i>NNN-NNN-NNNNNNNNN</div></div>
-      <div class="fg"><label>Proveedor *</label>
+        <div class="hint"><i data-lucide="info"></i>Máscara NNN-NNN-NNNNNNNNN</div></div>
+      <div class="fg"><label>Fecha de emisión *</label>
+        <input type="date" name="fechaEmision" required value="${form.fechaEmisionIso}"
+               ${modoEdicion ? '' : 'min='.concat(fechaMin)} max="${fechaMax}">
+        <div class="hint"><i data-lucide="info"></i>Hasta 30 días antes de hoy, no futura</div></div>
+      <div class="fg"><label>Fecha de vencimiento</label>
+        <input type="date" name="fechaVencimiento" value="${form.fechaVencimientoIso}">
+        <div class="hint"><i data-lucide="info"></i>Opcional</div></div>
+    </div>
+
+    <div class="form-row">
+      <div class="fg" style="flex:2"><label>Proveedor *</label>
         <c:choose>
           <c:when test="${bloqueado}">
             <input type="hidden" name="proveedor" value="${form.idProveedor}">
@@ -39,24 +50,23 @@
           </c:otherwise>
         </c:choose>
         <div class="hint"><i data-lucide="info"></i>Solo proveedores activos</div></div>
+      <div class="fg"><label>Monto total</label>
+        <input class="blocked" readonly id="total-factura-campo" value="$ 0,00">
+        <div class="hint"><i data-lucide="info"></i>Se calcula con el detalle</div></div>
     </div>
-    <div class="form-row">
-      <div class="fg"><label>Fecha de emisión *</label>
-        <input type="date" name="fechaEmision" required value="${form.fechaEmisionIso}"
-               ${modoEdicion ? '' : 'min='.concat(fechaMin)} max="${fechaMax}">
-        <div class="hint"><i data-lucide="info"></i>Hasta 30 días antes de hoy, no futura</div></div>
-      <div class="fg"><label>Fecha de vencimiento</label>
-        <input type="date" name="fechaVencimiento" value="${form.fechaVencimientoIso}">
-        <div class="hint"><i data-lucide="info"></i>Opcional</div></div>
-      <div class="fg"><label>PDF de la factura</label>
-        <input type="file" name="pdf" accept="application/pdf,.pdf">
-        <div class="hint"><i data-lucide="info"></i>Opcional, máx. 5 MB. Solo respaldo.
-          <c:if test="${not empty form.pdfRuta}"><a href="${ctx}/app/facturas?pdf=${form.id}" target="_blank">Ver PDF actual</a></c:if></div></div>
-    </div>
-  </div>
 
-  <div class="card">
-    <div class="card-h"><h2>Detalle de la factura</h2><span class="badge">Productos del catálogo</span></div>
+    <label class="dropzone"><i data-lucide="upload-cloud"></i>
+      <span>Arrastre el <b>PDF</b> o haga clic para <b>subir la evidencia</b> de la factura</span>
+      <span class="dz-nota">Solo se adjunta como respaldo (máx. 5 MB), no se extraen datos automáticamente</span>
+      <span class="dz-archivo"></span>
+      <input type="file" name="pdf" accept="application/pdf,.pdf">
+    </label>
+    <c:if test="${not empty form.pdfRuta}">
+      <div class="hint" style="margin:-6px 0 12px"><a class="act" href="${ctx}/app/facturas?pdf=${form.id}" target="_blank"><i data-lucide="paperclip"></i>Ver PDF actual</a> (si sube otro, lo reemplaza)</div>
+    </c:if>
+
+    <div class="card-h" style="margin-top:8px"><h2 style="font-size:15px">Detalle de productos</h2><span class="badge">Productos del catálogo</span></div>
+    <div class="card-desc" style="margin-bottom:8px">Ingrese manualmente el detalle de productos de la factura.</div>
     <div class="table-wrap"><table id="detalle">
       <thead><tr><th style="width:45%">Producto *</th><th>Cantidad *</th><th>Precio unitario *</th><th>Subtotal</th><th></th></tr></thead>
       <tbody>
@@ -88,13 +98,13 @@
     </template>
     <div class="btn-row" style="justify-content:space-between;align-items:center">
       <button type="button" class="btn btn-out" id="agregar-item"><i data-lucide="plus"></i> Agregar ítem</button>
-      <div style="font-size:16px">Monto total: <b id="total-factura">$ 0,00</b></div>
+      <div class="total-box">Monto total: <b id="total-factura">$ 0,00</b></div>
     </div>
-  </div>
 
-  <div class="btn-row">
-    <button type="submit" class="btn btn-gold"><i data-lucide="save"></i>${modoEdicion ? 'Guardar cambios' : 'Registrar factura'}</button>
-    <a class="btn btn-out" href="${ctx}/app/facturas">Cancelar</a>
+    <div class="btn-row" style="border-top:1px solid var(--border);padding-top:16px;margin-top:16px">
+      <button type="submit" class="btn btn-gold"><i data-lucide="save"></i>${modoEdicion ? 'Guardar cambios' : 'Guardar factura'}</button>
+      <a class="btn btn-out" href="${ctx}/app/facturas">Cancelar</a>
+    </div>
   </div>
 </form>
 <script>document.addEventListener('DOMContentLoaded', () => iniciarDetalleFactura());</script>

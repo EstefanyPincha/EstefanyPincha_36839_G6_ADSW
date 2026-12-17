@@ -100,7 +100,7 @@ public class InicializadorAplicacion implements ServletContextListener {
             try (Connection c = conexion.getConexion()) {
                 c.setAutoCommit(false);
                 try {
-                    dao.insertar(c, cuenta("Brayan Criollo", "bcriollo", "bcriollo@trofeossanchez.com", Rol.ADMINISTRADOR, "Admin2026"));
+                    dao.insertar(c, cuenta("Estefany Pincha", "epincha", "epincha@trofeossanchez.com", Rol.ADMINISTRADOR, "Admin2026"));
                     dao.insertar(c, cuenta("Daysi Gualán", "dgualan", "dgualan@trofeossanchez.com", Rol.ANALISTA, "Analista2026"));
                     dao.insertar(c, cuenta("Javier Sánchez", "jsanchez", "jsanchez@trofeossanchez.com", Rol.GERENTE, "Gerente2026"));
                     c.commit();

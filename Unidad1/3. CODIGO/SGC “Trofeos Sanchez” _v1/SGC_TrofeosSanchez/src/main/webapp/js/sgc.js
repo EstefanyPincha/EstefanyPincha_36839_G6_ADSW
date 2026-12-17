@@ -110,6 +110,8 @@ function iniciarDetalleFactura() {
       total += sub;
     });
     totalEl.textContent = moneda(total);
+    const campo = document.getElementById('total-factura-campo');
+    if (campo) campo.value = moneda(total);
   };
 
   const agregar = () => {
@@ -148,6 +150,7 @@ function iniciarFormularioPago() {
   const factura = document.getElementById('pago-factura');
   const monto = document.getElementById('pago-monto');
   const ayuda = document.getElementById('pago-saldo');
+  const campoSaldo = document.getElementById('pago-saldo-campo');
   if (!forma) return;
 
   const mostrarCampos = () => {
@@ -162,14 +165,83 @@ function iniciarFormularioPago() {
     if (op && op.dataset.saldo) {
       const saldo = parseFloat(op.dataset.saldo);
       monto.max = saldo.toFixed(2);
-      ayuda.innerHTML = 'Saldo pendiente: <b>' + moneda(saldo) + '</b>';
+      ayuda.innerHTML = 'Máximo <b>' + moneda(saldo) + '</b>';
+      if (campoSaldo) campoSaldo.value = moneda(saldo);
     } else {
       monto.removeAttribute('max');
       ayuda.textContent = 'Menor o igual al saldo';
+      if (campoSaldo) campoSaldo.value = '—';
     }
   };
   forma.addEventListener('change', mostrarCampos);
   factura.addEventListener('change', mostrarSaldo);
+  forma.form.addEventListener('reset', () => setTimeout(() => {
+    mostrarCampos(); mostrarSaldo();
+    const nombre = forma.form.querySelector('.dz-archivo'); if (nombre) nombre.textContent = '';
+  }));
   mostrarCampos();
   mostrarSaldo();
 }
+
+/* ---------- Ventanas modales de formulario ---------- */
+function abrirModal(id) {
+  const m = document.getElementById(id);
+  if (!m) return;
+  m.hidden = false;
+  const campo = m.querySelector('input:not([type=hidden]):not([readonly]), select');
+  if (campo) setTimeout(() => campo.focus(), 50);
+}
+function cerrarModal(id) {
+  const m = document.getElementById(id);
+  if (!m) return;
+  if (m.dataset.volver) { window.location.href = m.dataset.volver; return; } // al editar, vuelve al listado
+  m.hidden = true;
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.modal-bg:not([hidden])[id]').forEach(m => cerrarModal(m.id));
+});
+document.addEventListener('mousedown', e => {
+  if (e.target.classList && e.target.classList.contains('modal-bg') && e.target.id) cerrarModal(e.target.id);
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const abierto = document.querySelector('.modal-bg:not([hidden])[id]');
+  if (abierto) abrirModal(abierto.id);
+});
+
+/* ---------- Pestañas (Listado / Registrar) ---------- */
+function mostrarPestana(boton, inicial) {
+  const grupo = boton.closest('.role-tabs');
+  grupo.querySelectorAll('.role-tab').forEach(t => {
+    const activa = t === boton;
+    t.classList.toggle('active', activa);
+    const panel = document.getElementById(t.dataset.panel);
+    if (panel) panel.hidden = !activa;
+  });
+  if (!inicial && boton.dataset.hash) history.replaceState(null, '', '#' + boton.dataset.hash);
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.role-tabs').forEach(grupo => {
+    const pestanas = [...grupo.querySelectorAll('.role-tab')];
+    pestanas.forEach(t => t.addEventListener('click', () => mostrarPestana(t)));
+    const porHash = pestanas.find(t => t.dataset.hash && '#' + t.dataset.hash === location.hash);
+    const inicial = grupo.querySelector('.role-tab[data-forzar]') || porHash || grupo.querySelector('.role-tab.active') || pestanas[0];
+    if (inicial) mostrarPestana(inicial, true);
+  });
+});
+
+/* ---------- Zona para adjuntar archivos (dropzone) ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('label.dropzone').forEach(zona => {
+    const input = zona.querySelector('input[type=file]');
+    const nombre = zona.querySelector('.dz-archivo');
+    if (!input) return;
+    const mostrar = () => { if (nombre) nombre.textContent = input.files.length ? 'Archivo seleccionado: ' + input.files[0].name : ''; };
+    input.addEventListener('change', mostrar);
+    ['dragenter', 'dragover'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add('sobre'); }));
+    ['dragleave', 'drop'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove('sobre'); }));
+    zona.addEventListener('drop', e => {
+      if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; mostrar(); }
+    });
+  });
+});

@@ -276,13 +276,17 @@ html[data-theme="dark"] .st-g{color:#4ade80}html[data-theme="dark"] .st-y{color:
   .s-collapse-btn{display:none}
   .tb-search{display:none}
   .content{padding:18px}
-  .form-row{flex-direction:column;gap:12px}
+  .form-row{gap:12px}
+  .form-row>.fg{min-width:calc(50% - 6px)}
+  .form-row>.fg[style*="flex:0"]{min-width:0;flex:0 0 auto}
   .kpi-row{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
   .dash-grid-2{grid-template-columns:1fr}
 }
 @media (max-width:560px){
   .tb-right .tb-user .name,.tb-right .tb-user .role{display:none}
   .modal{padding:20px}
+  .form-row{flex-direction:column}
+  .form-row>.fg{min-width:0}
   .login-visual{display:none}
 }
 
@@ -317,3 +321,37 @@ tbody td{white-space:nowrap}
 .fg .hint svg{width:12px;height:12px;flex-shrink:0}
 td .act:last-child,td form:last-child .act{margin-right:0}
 .card-h + .bar-r{margin-top:14px}
+
+/* ===== MODAL DE FORMULARIO (RF-SIS-05) ===== */
+.modal-bg[hidden]{display:none}
+.modal.modal-lg{width:720px;max-height:92vh;overflow-y:auto;position:relative}
+.modal-x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text-soft);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.modal-x:hover{color:var(--danger);border-color:var(--danger)}
+.modal-x i{width:16px;height:16px}
+.modal-cab{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;padding-right:40px}
+.modal-cab .modal-ic{margin-bottom:0;flex-shrink:0}
+.modal-cab h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.modal-cab p{margin-bottom:0}
+.modal .btn-row{margin-top:6px}
+
+/* ===== PESTAÑAS (como el mockup) ===== */
+.role-tabs{display:inline-flex;gap:4px;margin-bottom:20px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:5px}
+.role-tab{padding:8px 18px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-soft);transition:.15s;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.role-tab i{width:15px;height:15px}
+.role-tab:hover{color:var(--text)}
+.role-tab.active{background:var(--card);color:var(--primary);box-shadow:var(--shadow-sm)}
+.tab-panel[hidden]{display:none}
+
+/* ===== ZONA DE ARCHIVO (dropzone) ===== */
+label.dropzone{cursor:pointer;transition:border-color .15s,background .15s;font-weight:400}
+label.dropzone:hover,label.dropzone.sobre{border-color:var(--primary);background:var(--primary-soft)}
+label.dropzone input[type=file]{display:none}
+.dropzone .dz-nota{font-size:11px;color:var(--text-soft)}
+.dropzone .dz-archivo{font-weight:600;color:var(--primary)}
+.total-box{display:flex;align-items:center;gap:10px;font-size:15px}
+.total-box b{font-size:20px;color:var(--primary)}
+#detalle select,#detalle input{width:100%;padding:8px 11px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;background:var(--card);color:var(--text);font-family:inherit}
+#detalle select:focus,#detalle input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+#detalle td{vertical-align:middle}
+#detalle .subtotal{font-weight:600;white-space:nowrap}
+.form-row>.fg[style*="flex:0"]{min-width:0;flex:0 0 auto}

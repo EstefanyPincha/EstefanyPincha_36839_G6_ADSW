@@ -184,7 +184,7 @@ se guardan en `<carpeta del usuario>/SGC_TrofeosSanchez/archivos` (configurable 
 
 | Rol | Usuario | Contraseña |
 |---|---|---|
-| Administrador | `bcriollo` | `Admin2026` |
+| Administrador | `epincha` | `Admin2026` |
 | Analista de Compras | `dgualan` | `Analista2026` |
 | Gerente General | `jsanchez` | `Gerente2026` |
 
