@@ -131,6 +131,47 @@ Cada servicio es un **colega** (`extends Colega`): conoce solo al mediador y nun
 4. *Properties → Run →* servidor **Payara Server** → *Run*. Abrir
    `http://localhost:8080/SGC_TrofeosSanchez/`.
 
+### Desde la terminal (Visual Studio Code)
+
+En lugar de los pasos 3 y 4 se puede compilar y desplegar desde la terminal de VS Code
+(*Terminal → Nueva terminal*, PowerShell). Las rutas son de ejemplo: cámbielas por las de su PC.
+Si Maven no está en el PATH, use el que trae NetBeans (`<NetBeans>\java\maven\bin\mvn.cmd`).
+
+1. Entrar a la carpeta del proyecto Maven:
+   ```powershell
+   cd "<ruta del repositorio>\Unidad1\3. CODIGO\SGC “Trofeos Sanchez” _v1\SGC_TrofeosSanchez"
+   ```
+2. Indicar el JDK, en cada terminal nueva:
+   ```powershell
+   $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21"; $env:AS_JAVA = $env:JAVA_HOME
+   ```
+3. Compilar y generar el WAR (debe terminar en `BUILD SUCCESS` y dejar `target\SGC_TrofeosSanchez.war`):
+   ```powershell
+   & "C:\Program Files\NetBeans-25\netbeans\java\maven\bin\mvn.cmd" clean package
+   ```
+4. Iniciar Payara, solo si no está corriendo:
+   ```powershell
+   & "C:\payara\payara7\bin\asadmin.bat" start-domain
+   ```
+5. Desplegar, o reemplazar la versión ya desplegada:
+   ```powershell
+   & "C:\payara\payara7\bin\asadmin.bat" deploy --force=true --name SGC_TrofeosSanchez --contextroot SGC_TrofeosSanchez target\SGC_TrofeosSanchez.war
+   ```
+6. Abrir la aplicación:
+   ```powershell
+   Start-Process "http://localhost:8080/SGC_TrofeosSanchez/"
+   ```
+7. Para apagar Payara al terminar:
+   ```powershell
+   & "C:\payara\payara7\bin\asadmin.bat" stop-domain
+   ```
+
+**Si no conecta con la base de datos:** el servicio de SQL Server debe estar encendido, con autenticación
+mixta y TCP 1433; el login `sgc_app` debe existir (paso 2). En una base creada con una versión anterior,
+ejecute `SGC_Actualizacion_Sprint5.sql` en SSMS. El detalle del error queda en
+`C:\payara\payara7\glassfish\domains\domain1\logs\server.log`. En SSMS, la base es `SGC_TrofeosSanchez`
+(servidor `localhost`).
+
 **Correo (RF-SIS-03):** para enviar correos reales defina las variables de entorno `SGC_CORREO_SERVIDOR`,
 `SGC_CORREO_PUERTO`, `SGC_CORREO_USUARIO`, `SGC_CORREO_CLAVE` y `SGC_CORREO_REMITENTE` (en Gmail, una contraseña de
 aplicación) y reinicie Payara. Sin servidor, cada mensaje se guarda como texto en
